@@ -66,13 +66,13 @@ jobs:
       - name: Gate 4 - AWS Learner Lab & Cost-Safe Compliance
         run: |
           echo "Validating CloudFormation templates (if present)..."
-          if [ -d "infra" ] && ls infra/*.yaml 1> /dev/null 2>&1; then
-            uv run cfn-lint infra/*.yaml
+          if [ -d "iac" ] && ls iac/*.yaml 1> /dev/null 2>&1; then
+            uv run cfn-lint iac/*.yaml
           fi
 
           echo "Checking for forbidden AWS resources (IAM Role/User, NAT, VPC, EC2, RDS, KMS)..."
           FORBIDDEN="AWS::IAM::Role|AWS::IAM::User|AWS::EC2::NatGateway|AWS::EC2::VPC|AWS::EC2::Instance|AWS::RDS::|AWS::ElasticLoadBalancing|AWS::EC2::EIP|AWS::EC2::VPCEndpoint|VpcConfig|aws:kms"
-          if grep -rnE "$FORBIDDEN" infra/ src/ 2>/dev/null; then
+          if grep -rnE "$FORBIDDEN"  iac/ lambda/ glue/ src/ 2>/dev/null; then
             echo "ERROR: Forbidden AWS resource or config detected! Must use LabRole, SSE-S3, and no VPC/NAT/EC2."
             exit 1
           fi
@@ -83,7 +83,7 @@ jobs:
             exit 1
           fi
 
-          OTHER_REGIONS=$(grep -rnE "(us-east-2|us-west-[12]|ap-[a-z]+-[1-3]|eu-[a-z]+-[1-3])" infra/ src/ local/ 2>/dev/null)
+          OTHER_REGIONS=$(grep -rnE "(us-east-2|us-west-[12]|ap-[a-z]+-[1-3]|eu-[a-z]+-[1-3])" iac/ src/ local/ 2>/dev/null)
           if [ -n "$OTHER_REGIONS" ]; then
             echo "ERROR: Non-compliant AWS region detected (must strictly use us-east-1):"
             echo "$OTHER_REGIONS"
