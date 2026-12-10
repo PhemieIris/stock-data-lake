@@ -8,16 +8,16 @@ This is a study summary, not legal advice.
 
 ## Terms review
 
-| Topic | What the Terms say |
-|---|---|
-| Permitted use | Personal, non-commercial use (section 2a) |
-| Activities counted as personal | Investment analysis, research, testing, monitoring and other private, individual activities (section 2a-i) |
-| Commercial use | Use on behalf of an organisation; use that goes beyond private individual activities; providing the information to other people or entities as part of any commercial activity; current employment or affiliation with a financial advisory, insurance, investment, brokerage or similar firm (section 2a) |
-| Licence | Non-exclusive, non-sublicensable, non-transferable, non-assignable, revocable; effective when the user clicks "Get Free API Key" (section 3) |
-| Restrictions | No reverse engineering of the platform, content or related software (section 4) |
-| Rate limits | Not stated in the Terms; see the API documentation and support pages |
-| Redistribution of data | Not addressed explicitly; the commercial-use criteria suggest not making the data available to others |
-| Warranty | Provided as is, no guarantee of accuracy or availability (section 10) |
+| Topic                          | What the Terms say                                                                                                                                                                                                                                                                                         |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Permitted use                  | Personal, non-commercial use (section 2a)                                                                                                                                                                                                                                                                  |
+| Activities counted as personal | Investment analysis, research, testing, monitoring and other private, individual activities (section 2a-i)                                                                                                                                                                                                 |
+| Commercial use                 | Use on behalf of an organisation; use that goes beyond private individual activities; providing the information to other people or entities as part of any commercial activity; current employment or affiliation with a financial advisory, insurance, investment, brokerage or similar firm (section 2a) |
+| Licence                        | Non-exclusive, non-sublicensable, non-transferable, non-assignable, revocable; effective when the user clicks "Get Free API Key" (section 3)                                                                                                                                                               |
+| Restrictions                   | No reverse engineering of the platform, content or related software (section 4)                                                                                                                                                                                                                            |
+| Rate limits                    | Not stated in the Terms; see the API documentation and support pages                                                                                                                                                                                                                                       |
+| Redistribution of data         | Not addressed explicitly; the commercial-use criteria suggest not making the data available to others                                                                                                                                                                                                      |
+| Warranty                       | Provided as is, no guarantee of accuracy or availability (section 10)                                                                                                                                                                                                                                      |
 
 ## Compliance decisions for this project
 
@@ -37,10 +37,10 @@ This is a study summary, not legal advice.
 
 ## Verification log (fill in)
 
-- [ ] API key obtained on: ______
-- [ ] Live test run on: ______ (screenshot in docs/evidence/)
-- [ ] outputsize=full result: ______
-- [ ] Observed daily request limit: ______
+- [x] API key obtained on: https://www.alphavantage.co/support/#api-key
+- [x] Live test run on: docs/evidence/evidence/20261210-alphavantage-test-api.png
+- [ ] outputsize=full result: **\_\_**
+- [ ] Observed daily request limit: **\_\_**
 
 ## Tickers
 

@@ -19,19 +19,19 @@ CloudWatch: logs and alarms for Lambda and Glue
 
 ## Components
 
-| Component | Role | Notes |
-|---|---|---|
-| EventBridge Rule | Runs the collector on a cron schedule after market close | Rule rather than Scheduler to avoid role issues |
-| Lambda collector | Calls Alpha Vantage and writes JSON to S3 raw | API key from environment variable |
-| S3 | Data lake: raw, curated, athena-results | Private, Block Public Access, default encryption |
-| Glue Crawler and Catalog | Registers schema and partitions of the raw table | |
-| Glue Job | Computes SMA20, SMA50, RSI14, MACD | Python Shell with pandas (proposal) |
-| Athena | Queries raw and indicator tables | Dedicated workgroup, output to athena-results/ |
-| Lambda alerter | Queries the latest signals and publishes to SNS | Triggered when the Glue job succeeds |
-| SNS | Sends alert emails | |
-| CloudWatch | Logs and alarms | |
+| Component                | Role                                                     | Notes                                            |
+| ------------------------ | -------------------------------------------------------- | ------------------------------------------------ |
+| EventBridge Rule         | Runs the collector on a cron schedule after market close | Rule rather than Scheduler to avoid role issues  |
+| Lambda collector         | Calls Alpha Vantage and writes JSON to S3 raw            | API key from environment variable                |
+| S3                       | Data lake: raw, curated, athena-results                  | Private, Block Public Access, default encryption |
+| Glue Crawler and Catalog | Registers schema and partitions of the raw table         |                                                  |
+| Glue Job                 | Computes SMA20, SMA50, RSI14, MACD                       | Python Shell with pandas (proposal)              |
+| Athena                   | Queries raw and indicator tables                         | Dedicated workgroup, output to athena-results/   |
+| Lambda alerter           | Queries the latest signals and publishes to SNS          | Triggered when the Glue job succeeds             |
+| SNS                      | Sends alert emails                                       |                                                  |
+| CloudWatch               | Logs and alarms                                          |                                                  |
 
-## Diagram checklist (draw.io)
+## Diagram checklist
 
 - AWS Cloud and Region boundary (us-east-1); Alpha Vantage and the email recipient outside it
 - Labels on arrows describing the data (daily price JSON, Parquet indicators, signals)

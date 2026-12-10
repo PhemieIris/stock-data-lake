@@ -15,8 +15,8 @@ Details: [02-week1-plan.md](02-week1-plan.md)
 - [x] Repository skeleton and documentation
 - [x] API key obtained and live API test run
 - [x] Git repository pushed
-- [ ] Architecture diagram
-- [ ] AWS foundation in Learner Lab (bucket, security, tags, evidence)
+- [x] Architecture diagram
+- [x] AWS foundation in Learner Lab (bucket, security, tags, evidence)
 - [ ] local/collector.py and local/indicators.py (stretch)
 - [ ] Worklogs
 
