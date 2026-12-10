@@ -8,15 +8,15 @@ s3://<bucket>/curated/indicators/ticker=AAPL/part-0000.parquet
 s3://<bucket>/athena-results/
 ```
 
-## Raw schema (tentative, confirm after the live API test)
+## Raw schema (JSON Lines)
+
+Each raw file (`data.json`) is stored in **JSON Lines** format (one JSON object per trading day per line). The partition keys `dt` (collection date, UTC) and `ticker` live only in the Hive-style S3 path and are not repeated as fields inside the file.
 
 | Column | Type | Notes |
 |---|---|---|
-| trade_date | date | trading day |
+| trade_date | date | trading day (`YYYY-MM-DD`) |
 | open, high, low, close | double | |
 | volume | bigint | |
-| ticker | string | partition |
-| dt | string | partition (collection date) |
 
 ## Curated schema (tentative)
 
