@@ -1,0 +1,99 @@
+name: Stock Data Lake CI
+
+on:
+  push:
+    branches: ["main", "dev"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  quality-gate:
+    name: Fast Lint, Security, Learner Lab Compliance & Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gate 1 - Scan for leaked secrets (Alpha Vantage / AWS Keys)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up uv with cache (Fast Execution)
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Install dependencies
+        run: uv sync --group dev
+
+      - name: Gate 2 - Code Quality, Docstrings & Complexity (Ruff)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Gate 3 - Block Raw Data & Oversized/Bloated Files
+        run: |
+          echo "Checking for forbidden raw data files (*.parquet, *.zip, *.db, *.sqlite)..."
+          RAW_DATA=$(git ls-files '*.parquet' '*.zip' '*.tar.gz' '*.db' '*.sqlite')
+          if [ -n "$RAW_DATA" ]; then
+            echo "ERROR: Raw data or archive files must NOT be committed to Git:"
+            echo "$RAW_DATA"
+            exit 1
+          fi
+
+          echo "Checking for any tracked file > 250KB (excluding docs/evidence)..."
+          LARGE_FILES=$(git ls-files | grep -v "^docs/evidence/" | xargs -r -I{} find {} -type f -size +250k 2>/dev/null)
+          if [ -n "$LARGE_FILES" ]; then
+            echo "ERROR: Oversized file detected (> 250KB):"
+            echo "$LARGE_FILES"
+            exit 1
+          fi
+
+          echo "Checking Python file line count (Max 800 lines/file to prevent IDE lag)..."
+          for file in $(git ls-files '*.py'); do
+            LINES=$(wc -l < "$file")
+            if [ "$LINES" -gt 800 ]; then
+              echo "ERROR: $file has $LINES lines (limit: 800). Split logic into smaller modules."
+              exit 1
+            fi
+          done
+
+      - name: Gate 4 - AWS Learner Lab & Cost-Safe Compliance
+        run: |
+          echo "Validating CloudFormation templates (if present)..."
+          if [ -d "infra" ] && ls infra/*.yaml 1> /dev/null 2>&1; then
+            uv run cfn-lint infra/*.yaml
+          fi
+
+          echo "Checking for forbidden AWS resources (IAM Role/User, NAT, VPC, EC2, RDS, KMS)..."
+          FORBIDDEN="AWS::IAM::Role|AWS::IAM::User|AWS::EC2::NatGateway|AWS::EC2::VPC|AWS::EC2::Instance|AWS::RDS::|AWS::ElasticLoadBalancing|AWS::EC2::EIP|AWS::EC2::VPCEndpoint|VpcConfig|aws:kms"
+          if grep -rnE "$FORBIDDEN" infra/ src/ 2>/dev/null; then
+            echo "ERROR: Forbidden AWS resource or config detected! Must use LabRole, SSE-S3, and no VPC/NAT/EC2."
+            exit 1
+          fi
+
+          echo "Checking for hardcoded AWS Access Keys (AKIA...) or non-us-east-1 regions..."
+          if grep -rnE "AKIA[0-9A-Z]{16}" . --exclude-dir=.git --exclude-dir=.venv 2>/dev/null; then
+            echo "ERROR: Hardcoded AWS Access Key detected!"
+            exit 1
+          fi
+
+          OTHER_REGIONS=$(grep -rnE "(us-east-2|us-west-[12]|ap-[a-z]+-[1-3]|eu-[a-z]+-[1-3])" infra/ src/ local/ 2>/dev/null)
+          if [ -n "$OTHER_REGIONS" ]; then
+            echo "ERROR: Non-compliant AWS region detected (must strictly use us-east-1):"
+            echo "$OTHER_REGIONS"
+            exit 1
+          fi
+
+      - name: Gate 5 - Run Offline Unit Tests
+        run: |
+          if [ -d "tests" ] && ls tests/test_*.py 1> /dev/null 2>&1; then
+            uv run pytest -v
+          else
+            echo "No test files found yet, skipping pytest."
+          fi

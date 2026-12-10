@@ -1,7 +1,7 @@
 [project]
 name = "stock-data-lake"
 version = "0.1.0"
-description = "Add your description here"
+description = "Stock Market Data Lake: Collection, Storage, and Technical Indicators"
 readme = "README.md"
 authors = [
     { name = "PhemieIris", email = "hdanhdh@gmail.com" }
@@ -12,6 +12,60 @@ dependencies = [
     "pyarrow>=26.0.1",
     "requests>=2.34.2",
 ]
+
+[dependency-groups]
+dev = [
+    "cfn-lint>=1.20.0",
+    "pre-commit>=4.0.0",
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[tool.ruff]
+line-length = 300
+target-version = "py312"
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "docs",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes (biến thừa, import sai)
+    "I",    # isort (sắp xếp import)
+    "B",    # flake8-bugbear (bắt lỗi logic phổ biến)
+    "S",    # flake8-bandit (bắt lỗi bảo mật: hardcoded key/password, timeout)
+    "D",    # pydocstyle (chặn AI sinh code không có docstring/comment giải thích)
+    "ANN",  # flake8-annotations (bắt buộc khai báo kiểu dữ liệu đầu vào/ra)
+    "C901", # McCabe complexity (chặn hàm rẽ nhánh quá rối rắm)
+]
+ignore = [
+    "S101", # Cho phép dùng assert trong pytest
+    "D100", # Không bắt buộc docstring ở đầu file __init__.py
+    "D104",
+    "E501",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN"] # Giảm bớt ràng buộc docstring/type hints trong thư mục tests
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10 # Tối đa 10 nhánh rẽ trong 1 hàm
+
+[tool.ruff.lint.pylint]
+max-args = 5        # Tối đa 5 tham số/hàm
+max-statements = 40 # Tối đa 40 dòng lệnh/hàm (chống viết hàm lê thê)
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 
 [project.scripts]
 stock-data-lake = "stock_data_lake:main"

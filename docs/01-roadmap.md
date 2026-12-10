@@ -17,8 +17,8 @@ Details: [02-week1-plan.md](02-week1-plan.md)
 - [x] Git repository pushed
 - [x] Architecture diagram
 - [x] AWS foundation in Learner Lab (bucket, security, tags, evidence)
-- [ ] local/collector.py and local/indicators.py (stretch)
-- [ ] Worklogs
+- [x] local/collector.py and local/indicators.py[wait] (stretch)
+- [x] Worklogs
 
 Checkpoint: diagram, repository, working local API test, S3 foundation with evidence.
 

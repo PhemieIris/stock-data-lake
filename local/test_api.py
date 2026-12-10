@@ -1,5 +1,4 @@
-"""
-Alpha Vantage API smoke test (TIME_SERIES_DAILY).
+"""Alpha Vantage API smoke test (TIME_SERIES_DAILY).
 
 Usage:
     pip install requests
@@ -12,6 +11,7 @@ Usage:
 Each live run costs one request of the free-tier daily quota (about 25 per day).
 --selftest runs offline and uses no quota.
 """
+
 import argparse
 import os
 import sys
@@ -21,12 +21,19 @@ import requests
 BASE_URL = "https://www.alphavantage.co/query"
 TIMEOUT_SECONDS = 15
 
+type PriceRow = dict[str, str | float | int]
+
 
 class AlphaVantageError(Exception):
-    pass
+    """Raised when Alpha Vantage returns an error, quota notice, or unexpected payload."""
 
 
-def load_api_key():
+def load_api_key() -> str:
+    """Load the Alpha Vantage API key from the environment or project .env file.
+
+    Returns:
+        The API key string, or an empty string if not configured.
+    """
     key = os.getenv("ALPHAVANTAGE_API_KEY")
     if key:
         return key
@@ -40,7 +47,15 @@ def load_api_key():
     return ""
 
 
-def check_payload(payload):
+def check_payload(payload: dict[str, object]) -> None:
+    """Validate an Alpha Vantage JSON payload for API errors or quota notices.
+
+    Args:
+        payload: Parsed JSON response dictionary.
+
+    Raises:
+        AlphaVantageError: If the payload indicates an error, quota limit, or missing data.
+    """
     if "Error Message" in payload:
         raise AlphaVantageError(f"Error Message: {payload['Error Message']}")
     if "Note" in payload:
@@ -51,13 +66,27 @@ def check_payload(payload):
         raise AlphaVantageError(f"Unexpected response, keys: {list(payload)}")
 
 
-def parse_daily(payload):
+def parse_daily(payload: dict[str, object]) -> list[PriceRow]:
+    """Parse an Alpha Vantage daily time-series payload into sorted OHLCV rows.
+
+    Args:
+        payload: Parsed JSON response dictionary.
+
+    Returns:
+        List of daily OHLCV dictionaries sorted ascending by ``trade_date``.
+
+    Raises:
+        AlphaVantageError: If payload validation fails.
+    """
     check_payload(payload)
-    rows = []
-    for trade_date, v in payload["Time Series (Daily)"].items():
+    series = payload["Time Series (Daily)"]
+    if not isinstance(series, dict):
+        raise AlphaVantageError("Time Series (Daily) is not a JSON object")
+    rows: list[PriceRow] = []
+    for trade_date, v in series.items():
         rows.append(
             {
-                "trade_date": trade_date,
+                "trade_date": str(trade_date),
                 "open": float(v["1. open"]),
                 "high": float(v["2. high"]),
                 "low": float(v["3. low"]),
@@ -65,11 +94,21 @@ def parse_daily(payload):
                 "volume": int(v["5. volume"]),
             }
         )
-    rows.sort(key=lambda r: r["trade_date"])
+    rows.sort(key=lambda r: str(r["trade_date"]))
     return rows
 
 
-def fetch_daily(ticker, api_key, outputsize="compact"):
+def fetch_daily(ticker: str, api_key: str, outputsize: str = "compact") -> dict[str, object]:
+    """Fetch daily time-series JSON from Alpha Vantage for a single ticker.
+
+    Args:
+        ticker: Stock ticker symbol.
+        api_key: Alpha Vantage API key.
+        outputsize: Alpha Vantage output size (``"compact"`` or ``"full"``).
+
+    Returns:
+        Parsed JSON response payload.
+    """
     params = {
         "function": "TIME_SERIES_DAILY",
         "symbol": ticker,
@@ -81,7 +120,16 @@ def fetch_daily(ticker, api_key, outputsize="compact"):
     return resp.json()
 
 
-def test_api(ticker, outputsize):
+def test_api(ticker: str, outputsize: str) -> bool:
+    """Run a live smoke test against the Alpha Vantage API.
+
+    Args:
+        ticker: Stock ticker symbol to query.
+        outputsize: Alpha Vantage output size (``"compact"`` or ``"full"``).
+
+    Returns:
+        ``True`` if the API call and parsing succeed, ``False`` otherwise.
+    """
     api_key = load_api_key()
     if not api_key:
         print("FAIL: ALPHAVANTAGE_API_KEY is not set (environment variable or .env).")
@@ -111,10 +159,15 @@ def test_api(ticker, outputsize):
     return True
 
 
-def selftest():
+def selftest() -> bool:
+    """Run offline self-tests for error handling and payload parsing.
+
+    Returns:
+        ``True`` if all offline test cases pass, ``False`` otherwise.
+    """
     ok = True
 
-    def expect_error(name, payload, keyword):
+    def expect_error(name: str, payload: dict[str, object], keyword: str) -> None:
         nonlocal ok
         try:
             parse_daily(payload)
@@ -132,7 +185,7 @@ def selftest():
     expect_error("invalid ticker", {"Error Message": "Invalid API call"}, "Error Message")
     expect_error("unexpected payload", {"foo": "bar"}, "Unexpected response")
 
-    good = {
+    good: dict[str, object] = {
         "Meta Data": {"2. Symbol": "AAPL"},
         "Time Series (Daily)": {
             "2026-12-08": {"1. open": "10", "2. high": "12", "3. low": "9", "4. close": "11", "5. volume": "1000"},
