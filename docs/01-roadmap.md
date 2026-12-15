@@ -8,7 +8,7 @@ Ingestion, Glue indicators, Athena, SNS, charts, IaC. If time runs out, cut from
 
 ## Week 1 (2026-12-08 to 2026-12-11, report due 2026-12-11): design and foundation
 
-Details: [00-week1-plan.md](week_plan/00-week1-plan.md)
+Details: [week1-plan.md](week_plan/week1-plan.md)
 
 - [x] Requirements analysis and roadmap
 - [x] Data source selected (Alpha Vantage) and Terms of Service reviewed

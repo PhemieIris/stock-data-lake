@@ -6,7 +6,7 @@
 - **Course:** Cloud Computing, 2026 - 2027
 - **Supervisor:** Huỳnh Xuân Phụng
 - **Project:** Stock Market Data Lake
-- **Total actual time:** **... hours** (requirement: at least 8.0 hours)
+- **Total actual time:** **2.5 hours** (requirement: at least 8.0 hours; in progress)
 - **Repository:** PhemieIris/stock-data-lake (branch: main)
 
 ---
@@ -15,11 +15,11 @@
 
 |            Date             |   Time slot   |  Hours   | Detailed tasks                      | Output / Evidence                                                                         |
 | :-------------------------: | :-----------: | :------: | :---------------------------------- | :---------------------------------------------------------------------------------------- |
-| **15/12/2026**<br>(Tuesday) | 14:30 - HH:MM |   0.0h   | - Task 1.<br>- Task 2.<br>- Task 3. | File or document path<br>Commit: `<short hash>`<br>Screenshot: `docs/evidence/<file>.png` |
+| **15/12/2026**<br>(Tuesday) | 14:30 - 17:00 |   2.5h   | - Implemented `local/indicators.py` (pandas) to compute SMA20, SMA50, RSI14 (Wilder), EMA12, EMA26, MACD, signal, and histogram from raw JSON Lines price files and export reference CSVs and charts.<br>- Added `matplotlib` dependency in `pyproject.toml` (`uv.lock`) and updated `.gitignore` (`data/`).<br>- Ran `local/indicators.py` on collected data and saved sample CSVs and indicator charts for all 5 tickers (`AAPL`, `AMZN`, `GOOGL`, `MSFT`, `TSLA`) under `docs/evidence/indicators/`.<br>- Fixed documentation and evidence issues from Week 1 review: renamed duplicate `.png.png` S3 foundation screenshots (`20261210-lab-audit-clean.png`, `20261210-lab-budget-end.png`), fixed duplicated `evidence/evidence/` path in `docs/04-data-source.md`, removed stray `[wait]` and split stretch items in `docs/01-roadmap.md`, and updated Week 1 plan links and layout in `README.md`. | `local/indicators.py`, `pyproject.toml`, `uv.lock`, `.gitignore`, `docs/evidence/indicators/*`, `docs/evidence/20261210-lab-audit-clean.png`, `docs/evidence/20261210-lab-budget-end.png`, `docs/01-roadmap.md`, `docs/04-data-source.md`, `README.md`<br>Commit: `<pending>` |
 | **DD/MM/YYYY**<br>(Weekday) | HH:MM - HH:MM |   0.0h   | - Task 1.<br>- Task 2.              | File or document path<br>Commit: `<short hash>`                                           |
 | **DD/MM/YYYY**<br>(Weekday) | HH:MM - HH:MM |   0.0h   | - Task 1.<br>- Task 2.              | File or document path<br>Commit: `<short hash>`                                           |
 | **DD/MM/YYYY**<br>(Weekday) | HH:MM - HH:MM |   0.0h   | - Task 1.<br>- Task 2.              | File or document path<br>Commit: `<short hash>`                                           |
-|                             |               | **0.0h** | **Total**                           |                                                                                           |
+|                             |               | **2.5h** | **Total**                           |                                                                                           |
 
 ---
 
