@@ -13,7 +13,6 @@ Checkpoint (from docs/01-roadmap.md): data lands in S3 automatically, Glue produ
 ## Carry-over from week 1
 
 - local/indicators.py was not done.
-- 65 baseline Ruff errors remain.
 - Two verification items in docs/04-data-source.md are still empty: `outputsize=full` result and observed daily request limit.
 
 ## Features
@@ -98,10 +97,33 @@ Do not repeat what the week 1 report already covered (requirements, data source 
 8. AI-assisted parts and updated ai-usage-log.md.
 9. Week 3 plan: SNS and alerter Lambda, Athena workgroup, automatic charts to S3, CloudWatch alarms, security review, IaC.
 
-## Documentation fixes
+# Remove after finish
 
-- docs/02-week1-plan.md: `local/collector.py` is marked "Not started" but is done.
-- docs/01-roadmap.md: stray text `[wait]` on the collector and indicators line.
-- docs/worklog/week-01.md: self-review says 9.1 hours; the session table totals 8.8 hours. Add commit hashes to items after the first.
-- docs/04-data-source.md: duplicated `evidence/evidence/` in the screenshot path.
-- docs/evidence: two files end in `.png.png`.
+Checklist bằng chứng tuần 2
+☐ Tính năng Bằng chứng cần có Loại Gợi ý tên / vị trí
+x F0 Commit local/indicators.py (ghi hash) Commit worklog
+x F0 CSV mẫu SMA/RSI/MACD của ít nhất 1 mã (vài dòng) File repo docs/evidence/indicators/AAPL-sample.csv
+x F0 Đồ thị giá + SMA, RSI, MACD File repo docs/evidence/indicators/AAPL-_.png
+x F0 Bản tính tay RSI/MACD khớp với code Ghi chú/ảnh docs/evidence/indicators/hand-calc.md
+☐ F1 Trang cấu hình Lambda: runtime, RAM, timeout, không gắn VPC, role LabRole, tag Ảnh AWS -lambda-config.png
+☐ F1 Biến môi trường (che API key) Ảnh AWS -lambda-env-masked.png
+☐ F1 Lần chạy thủ công thành công + log CloudWatch Ảnh AWS -lambda-manual-run.png
+☐ F1 EventBridge rule: cron + trạng thái (DISABLED / ENABLED lúc test) Ảnh AWS -eventbridge-rule.png
+☐ F1 Lần chạy theo lịch thật sự ghi được vào S3 Ảnh AWS -lambda-scheduled-run.png
+☐ F1 Log case rỗng (cuối tuần) hoặc dính quota (Note/Information) Ảnh AWS -lambda-edgecase-log.png
+☐ F1 Log group có retention 7 ngày Ảnh AWS -cloudwatch-retention.png
+☐ F1 Commit Lambda + cấu hình Commit worklog
+☐ F2 S3 liệt kê partition dt=/ticker= của cả 5 mã Ảnh AWS -s3-backfill-partitions.png
+☐ F2 Kết quả thử outputsize=full (ghi vào 04-data-source.md) Ảnh + ghi chú -alphavantage-full-test.png
+☐ F2 Giới hạn request/ngày quan sát được (ghi vào 04-data-source.md) Ghi chú docs/04
+☐ F3 Bảng raw trong Catalog/Athena (DDL hoặc crawler) Ảnh AWS -athena-raw-table.png
+☐ F3 Query mẫu trên bảng raw có kết quả Ảnh AWS -athena-raw-query.png
+☐ F3 Cách khử trùng (ticker, trade_date) giữa các dt Ghi chú + commit báo cáo
+☐ F4 Cấu hình Glue job: Python Shell, cỡ nhỏ nhất, role LabRole, tag Ảnh AWS -glue-job-config.png
+☐ F4 Job run Succeeded + thời gian chạy Ảnh AWS -glue-job-run.png
+☐ F4 S3 curated/indicators/ticker=.../_.parquet Ảnh AWS -s3-curated-parquet.png
+☐ F4 Commit script Glue Commit worklog
+☐ F5 Kết quả đối chiếu Glue vs local (chênh lệch chỉ do làm tròn) File repo docs/evidence/indicators/validation.md
+☐ F5 Bảng curated + query tín hiệu (RSI > 70/< 30, MACD cắt signal) Ảnh AWS -athena-indicators-query.png
+☐ F6 Số lỗi Ruff trước/sau (65 → ?) Ghi chú + commit worklog
+☐ F6 ai-usage-log.md đã điền cột "What I did" File repo docs
