@@ -3,7 +3,7 @@
 __pycache__/
 *.pyc
 .venv/
-data/*
+data/
 !data/.gitkeep
 .DS_Store
 note.txt
