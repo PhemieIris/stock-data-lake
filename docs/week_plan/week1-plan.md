@@ -27,15 +27,14 @@ Status is derived from what has been produced in the planning sessions. Items ma
 | 9   | Git repository created and pushed     | Done                  |                                                  |
 | 10  | Architecture diagram                  | Done                  | docs/report/                                     |
 | 11  | AWS foundation in Learner Lab         | Done                  | docs/07-aws-foundation.md                        |
-| 12  | local/collector.py                    | Not started (stretch) |                                                  |
+| 12  | local/collector.py                    | Done                  | local/collector.py                               |
 | 13  | local/indicators.py                   | Not started (stretch) |                                                  |
 | 14  | Worklogs with real hours              | Verify                | docs/worklog/                                    |
-| 15  | Report submission                     | Not started           |                                                  |
+| 15  | Report submission                     | Done                  |                                                  |
 
 ## Remaining tasks
 
 Stretch (reduces week 2 load):
 
-1. local/collector.py: fetch the five tickers and write data/raw/prices/dt=YYYY-MM-DD/ticker=XXX/data.json.
-2. local/indicators.py: SMA20, SMA50, RSI14 (Wilder), MACD (12, 26, 9) with pandas; this becomes the reference for the Glue job.
-3. Deploy the collector as a Lambda function early if the foundation is finished (otherwise week 2).
+1. local/indicators.py: SMA20, SMA50, RSI14 (Wilder), MACD (12, 26, 9) with pandas; this becomes the reference for the Glue job.
+2. Deploy the collector as a Lambda function early if the foundation is finished (otherwise week 2).

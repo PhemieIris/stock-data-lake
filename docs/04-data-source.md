@@ -38,7 +38,7 @@ This is a study summary, not legal advice.
 ## Verification log (fill in)
 
 - [x] API key obtained on: https://www.alphavantage.co/support/#api-key
-- [x] Live test run on: docs/evidence/evidence/20261210-alphavantage-test-api.png
+- [x] Live test run on: docs/evidence/20261210-alphavantage-test-api.png
 - [ ] outputsize=full result: **\_\_**
 - [ ] Observed daily request limit: **\_\_**
 

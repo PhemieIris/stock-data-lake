@@ -8,7 +8,7 @@ Ingestion, Glue indicators, Athena, SNS, charts, IaC. If time runs out, cut from
 
 ## Week 1 (2026-12-08 to 2026-12-11, report due 2026-12-11): design and foundation
 
-Details: [02-week1-plan.md](02-week1-plan.md)
+Details: [00-week1-plan.md](week_plan/00-week1-plan.md)
 
 - [x] Requirements analysis and roadmap
 - [x] Data source selected (Alpha Vantage) and Terms of Service reviewed
@@ -17,7 +17,8 @@ Details: [02-week1-plan.md](02-week1-plan.md)
 - [x] Git repository pushed
 - [x] Architecture diagram
 - [x] AWS foundation in Learner Lab (bucket, security, tags, evidence)
-- [x] local/collector.py and local/indicators.py[wait] (stretch)
+- [x] local/collector.py (stretch)
+- [ ] local/indicators.py (stretch)
 - [x] Worklogs
 
 Checkpoint: diagram, repository, working local API test, S3 foundation with evidence.

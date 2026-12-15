@@ -11,7 +11,7 @@ Collects public stock prices on a schedule, stores them in an S3 data lake, comp
 | Project overview, decisions, current status, next actions | [CONTEXT.md](CONTEXT.md) |
 | Assignment requirements and constraints | [docs/00-requirements.md](docs/00-requirements.md) |
 | 4-week roadmap | [docs/01-roadmap.md](docs/01-roadmap.md) |
-| Week 1 plan, status and remaining tasks | [docs/02-week1-plan.md](docs/02-week1-plan.md) |
+| Week 1 plan, status and remaining tasks | [docs/week_plan/00-week1-plan.md](docs/week_plan/00-week1-plan.md) |
 | Architecture | [docs/03-architecture.md](docs/03-architecture.md) |
 | Data source and Terms of Service review | [docs/04-data-source.md](docs/04-data-source.md) |
 | Data design, schema, indicator formulas, alert rules | [docs/05-data-design.md](docs/05-data-design.md) |
