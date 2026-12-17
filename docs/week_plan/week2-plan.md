@@ -1,4 +1,4 @@
-# Week 2 Plan (2026-12-14 to 2026-12-18)
+# Week 2 Plan and Status (2026-12-14 to 2026-12-18)
 
 Report due: 2026-12-18. The plan is organised by feature, not by day.
 
@@ -13,7 +13,32 @@ Checkpoint (from docs/01-roadmap.md): data lands in S3 automatically, Glue produ
 ## Carry-over from week 1
 
 - local/indicators.py was not done.
+- 65 baseline Ruff errors remain.
 - Two verification items in docs/04-data-source.md are still empty: `outputsize=full` result and observed daily request limit.
+
+## Deliverables
+
+1. Worklog with role, hours and AI-assisted parts (at least 8 hours in the week), with the commit hash of every finished item
+2. Lambda collector with an EventBridge schedule, and a backfill of the five tickers in S3
+3. Raw table queryable in Athena
+4. Glue job producing SMA20, SMA50, RSI14 and MACD as Parquet, validated against the local reference
+5. Indicator sample data and charts stored in the repository
+6. Evidence screenshots showing Account ID, Region and time
+7. Week 2 report with a commit link per finished item
+
+## Status check
+
+Status is derived from the worklog. Tick an item only when its evidence exists.
+
+| #   | Feature                                   | Status      | Evidence                                                                          |
+| --- | ----------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
+| F0  | Local reference indicators                | Done        | local/indicators.py, docs/evidence/indicators/ (sample CSV, charts, hand-calc.md) |
+| F1  | Lambda collector and EventBridge schedule | Done        | Lambda config, manual and scheduled run logs, EventBridge rule screenshots        |
+| F2  | Historical backfill                       | Not started | S3 partition listing, docs/04-data-source.md                                      |
+| F3  | Glue Data Catalog and Athena on raw data  | Not started | Athena table and query screenshots, deduplication note                            |
+| F4  | Glue job for indicators                   | Not started | Glue job config and run screenshots, S3 curated Parquet                           |
+| F5  | Validation and Athena on indicators       | Not started | docs/evidence/indicators/validation.md, Athena signal query screenshot            |
+| F6  | Engineering housekeeping                  | Not started | Ruff error count before and after, docs/ai-usage-log.md                           |
 
 ## Features
 
@@ -74,8 +99,19 @@ Done when: validation passes and Athena queries run on both raw and curated tabl
 
 - Reduce the 65 Ruff errors incrementally.
 - Run the end-of-session audit every session and record the spend in the worklog.
-- Fix documentation inconsistencies (list below).
+- Fix documentation inconsistencies (see the list below).
 - Fill the "What I did" column in docs/ai-usage-log.md for the empty rows.
+
+## Remaining tasks
+
+- All features F1 to F6 above.
+- Commit F0 and write its hash into the worklog.
+- Documentation fixes:
+  - docs/02-week1-plan.md: `local/collector.py` is marked "Not started" but is done.
+  - docs/01-roadmap.md: stray text `[wait]` on the collector and indicators line.
+  - docs/worklog/week-01.md: self-review says 9.1 hours; the session table totals 8.8 hours. Add commit hashes to items after the first.
+  - docs/04-data-source.md: duplicated `evidence/evidence/` in the screenshot path.
+  - docs/evidence: two files end in `.png.png`.
 
 ## Working rules
 
@@ -96,34 +132,3 @@ Do not repeat what the week 1 report already covered (requirements, data source 
 7. Week 1 carry-over resolved (indicators.py, Ruff errors).
 8. AI-assisted parts and updated ai-usage-log.md.
 9. Week 3 plan: SNS and alerter Lambda, Athena workgroup, automatic charts to S3, CloudWatch alarms, security review, IaC.
-
-# Remove after finish
-
-Checklist bằng chứng tuần 2
-☐ Tính năng Bằng chứng cần có Loại Gợi ý tên / vị trí
-x F0 Commit local/indicators.py (ghi hash) Commit worklog
-x F0 CSV mẫu SMA/RSI/MACD của ít nhất 1 mã (vài dòng) File repo docs/evidence/indicators/AAPL-sample.csv
-x F0 Đồ thị giá + SMA, RSI, MACD File repo docs/evidence/indicators/AAPL-_.png
-x F0 Bản tính tay RSI/MACD khớp với code Ghi chú/ảnh docs/evidence/indicators/hand-calc.md
-☐ F1 Trang cấu hình Lambda: runtime, RAM, timeout, không gắn VPC, role LabRole, tag Ảnh AWS -lambda-config.png
-☐ F1 Biến môi trường (che API key) Ảnh AWS -lambda-env-masked.png
-☐ F1 Lần chạy thủ công thành công + log CloudWatch Ảnh AWS -lambda-manual-run.png
-☐ F1 EventBridge rule: cron + trạng thái (DISABLED / ENABLED lúc test) Ảnh AWS -eventbridge-rule.png
-☐ F1 Lần chạy theo lịch thật sự ghi được vào S3 Ảnh AWS -lambda-scheduled-run.png
-☐ F1 Log case rỗng (cuối tuần) hoặc dính quota (Note/Information) Ảnh AWS -lambda-edgecase-log.png
-☐ F1 Log group có retention 7 ngày Ảnh AWS -cloudwatch-retention.png
-☐ F1 Commit Lambda + cấu hình Commit worklog
-☐ F2 S3 liệt kê partition dt=/ticker= của cả 5 mã Ảnh AWS -s3-backfill-partitions.png
-☐ F2 Kết quả thử outputsize=full (ghi vào 04-data-source.md) Ảnh + ghi chú -alphavantage-full-test.png
-☐ F2 Giới hạn request/ngày quan sát được (ghi vào 04-data-source.md) Ghi chú docs/04
-☐ F3 Bảng raw trong Catalog/Athena (DDL hoặc crawler) Ảnh AWS -athena-raw-table.png
-☐ F3 Query mẫu trên bảng raw có kết quả Ảnh AWS -athena-raw-query.png
-☐ F3 Cách khử trùng (ticker, trade_date) giữa các dt Ghi chú + commit báo cáo
-☐ F4 Cấu hình Glue job: Python Shell, cỡ nhỏ nhất, role LabRole, tag Ảnh AWS -glue-job-config.png
-☐ F4 Job run Succeeded + thời gian chạy Ảnh AWS -glue-job-run.png
-☐ F4 S3 curated/indicators/ticker=.../_.parquet Ảnh AWS -s3-curated-parquet.png
-☐ F4 Commit script Glue Commit worklog
-☐ F5 Kết quả đối chiếu Glue vs local (chênh lệch chỉ do làm tròn) File repo docs/evidence/indicators/validation.md
-☐ F5 Bảng curated + query tín hiệu (RSI > 70/< 30, MACD cắt signal) Ảnh AWS -athena-indicators-query.png
-☐ F6 Số lỗi Ruff trước/sau (65 → ?) Ghi chú + commit worklog
-☐ F6 ai-usage-log.md đã điền cột "What I did" File repo docs
