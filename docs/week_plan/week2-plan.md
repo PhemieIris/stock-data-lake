@@ -34,7 +34,7 @@ Status is derived from the worklog. Tick an item only when its evidence exists.
 | --- | ----------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
 | F0  | Local reference indicators                | Done        | local/indicators.py, docs/evidence/indicators/ (sample CSV, charts, hand-calc.md) |
 | F1  | Lambda collector and EventBridge schedule | Done        | Lambda config, manual and scheduled run logs, EventBridge rule screenshots        |
-| F2  | Historical backfill                       | Not started | S3 partition listing, docs/04-data-source.md                                      |
+| F2  | Historical backfill                       | Done        | S3 partition listing, docs/04-data-source.md                                      |
 | F3  | Glue Data Catalog and Athena on raw data  | Not started | Athena table and query screenshots, deduplication note                            |
 | F4  | Glue job for indicators                   | Not started | Glue job config and run screenshots, S3 curated Parquet                           |
 | F5  | Validation and Athena on indicators       | Not started | docs/evidence/indicators/validation.md, Athena signal query screenshot            |
