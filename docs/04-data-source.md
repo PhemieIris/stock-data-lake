@@ -39,8 +39,8 @@ This is a study summary, not legal advice.
 
 - [x] API key obtained on: https://www.alphavantage.co/support/#api-key
 - [x] Live test run on: docs/evidence/20261210-alphavantage-test-api.png
-- [ ] outputsize=full result: **\_\_**
-- [ ] Observed daily request limit: **\_\_**
+- [x] outputsize=full result: Blocked on Free tier (premium feature). Tested `AAPL` on 2026-12-17 via `local/collector.py --tickers AAPL --outputsize full --force`; API returned `Information`: "The outputsize=full parameter value is a premium feature for the TIME_SERIES_DAILY endpoint." Using `outputsize=compact` (~100 sessions) instead. Evidence: `docs/evidence/20261217-alphavantage-outputsize-full.png`.
+- [x] Observed daily request limit: Documented Free tier limit is typically 25 requests/day. On 2026-12-17, the pipeline consumed 5 requests for the 5-ticker backfill (`AAPL`, `MSFT`, `GOOGL`, `AMZN`, `TSLA`) plus 1 request for the `outputsize=full` test; subsequent re-runs consumed 0 requests thanks to idempotency (`skipped (file exists)`). Quota-limit response was not intentionally triggered to preserve remaining daily quota.
 
 ## Tickers
 
