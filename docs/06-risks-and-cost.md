@@ -13,13 +13,13 @@
 | Cannot explain code at the oral exam | Compute RSI and MACD by hand once, log AI usage immediately |
 | Late submission | Submit well before the deadline |
 
-## Cost (fill in during deployment)
+## Cost (updated as of 2026-12-18, end of Week 2)
 
 | Service | Saving approach | Actual cost |
 |---|---|---|
-| Lambda | One run per day | |
-| S3 | Parquet with compression, lifecycle rule | |
-| Glue | Smallest capacity, few runs | |
-| Athena | Partition pruning, Parquet | |
-| CloudWatch | Limited log retention | |
-| Total | | |
+| Lambda | On-demand / scheduled once per day (`stock-collector`), 128–256 MB, no VPC, EventBridge rule kept `DISABLED` outside tests | $0.00 (Free Tier / negligible) |
+| S3 | Single bucket (`stock-lake-haduyanh-001`), Snappy Parquet in curated zone, lifecycle rules on raw/athena-results | $0.00 (Free Tier / negligible) |
+| Glue | Python Shell (`stock-indicators`) at smallest capacity (`0.0625 DPU`), on-demand only, no Glue Crawler | $0.00 (negligible; rounded to $0 in Learner Lab panel) |
+| Athena | Partition projection (`dt`, `ticker`) + Parquet columnar scan (`19.62 KB` scanned on signal query) | $0.00 (negligible) |
+| CloudWatch | 7-day log retention on `/aws/lambda/stock-collector` and `/aws-glue/python-jobs/output` | $0.00 (Free Tier / negligible) |
+| **Total** | **Learner Lab budget panel (`docs/evidence/20261218-lab-budget-end.png`)** | **$0 of $50 used** |

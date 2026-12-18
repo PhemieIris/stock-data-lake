@@ -25,11 +25,11 @@ Status is derived from what has been produced in the planning sessions. Items ma
 | 7   | API key obtained                      | Done                  |                                                  |
 | 8   | test_api.py run against live API      | Done                  | docs/evidence/20261210-alphavantage-test-api.png |
 | 9   | Git repository created and pushed     | Done                  |                                                  |
-| 10  | Architecture diagram                  | Done                  | docs/report/                                     |
+| 10  | Architecture diagram                  | Done                  | docs/evidence/20261210-architecture-diagrams.webp |
 | 11  | AWS foundation in Learner Lab         | Done                  | docs/07-aws-foundation.md                        |
 | 12  | local/collector.py                    | Done                  | local/collector.py                               |
 | 13  | local/indicators.py                   | Not started (stretch) |                                                  |
-| 14  | Worklogs with real hours              | Verify                | docs/worklog/                                    |
+| 14  | Worklogs with real hours              | Done                  | docs/worklog/week-01.md                          |
 | 15  | Report submission                     | Done                  |                                                  |
 
 ## Remaining tasks

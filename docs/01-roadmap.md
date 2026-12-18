@@ -8,7 +8,7 @@ Ingestion, Glue indicators, Athena, SNS, charts, IaC. If time runs out, cut from
 
 ## Week 1 (2026-12-08 to 2026-12-11, report due 2026-12-11): design and foundation
 
-Details: [week1-plan.md](week_plan/week1-plan.md)
+Details: [week1-plan.md](learner_week_plan/week1-plan.md)
 
 - [x] Requirements analysis and roadmap
 - [x] Data source selected (Alpha Vantage) and Terms of Service reviewed
@@ -18,18 +18,20 @@ Details: [week1-plan.md](week_plan/week1-plan.md)
 - [x] Architecture diagram
 - [x] AWS foundation in Learner Lab (bucket, security, tags, evidence)
 - [x] local/collector.py (stretch)
-- [ ] local/indicators.py (stretch)
+- [x] local/indicators.py (stretch; completed in Week 2 F0)
 - [x] Worklogs
 
 Checkpoint: diagram, repository, working local API test, S3 foundation with evidence.
 
 ## Week 2: core implementation on AWS
 
-- [ ] Lambda collector (from local/collector.py) and EventBridge cron rule
-- [ ] Backfill historical data (compact returns about 100 days; test whether full is available)
-- [ ] Glue Crawler and Data Catalog for the raw table
-- [ ] Glue job computing indicators, writing Parquet
-- [ ] Validate against local/indicators.py
+Details: [week2-plan.md](learner_week_plan/week2-plan.md)
+
+- [x] Lambda collector (from local/collector.py) and EventBridge cron rule
+- [x] Backfill historical data (compact returns about 100 days; test whether full is available)
+- [x] Glue Data Catalog / Athena external table with partition projection for the raw table
+- [x] Glue job (`stock-indicators`) computing indicators, writing Parquet
+- [x] Validate against local/indicators.py and verify Athena curated/signal queries
 
 Checkpoint: data lands in S3 automatically, Glue produces correct indicators, Athena queries work.
 

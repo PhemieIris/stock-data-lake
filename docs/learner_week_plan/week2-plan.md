@@ -37,8 +37,8 @@ Status is derived from the worklog. Tick an item only when its evidence exists.
 | F2  | Historical backfill                       | Done        | S3 partition listing, docs/04-data-source.md                                      |
 | F3  | Glue Data Catalog and Athena on raw data  | Done        | Athena table and query screenshots, deduplication note                            |
 | F4  | Glue job for indicators                   | Done        | Glue job config and run screenshots, S3 curated Parquet                           |
-| F5  | Validation and Athena on indicators       | Not started | docs/evidence/indicators/validation.md, Athena signal query screenshot            |
-| F6  | Engineering housekeeping                  | Not started | Ruff error count before and after, docs/ai-usage-log.md                           |
+| F5  | Validation and Athena on indicators       | Done        | local/validate.py, sql/curated_indicators.sql, sql/signals.sql, docs/evidence/indicators/validation.md, docs/evidence/20261218-athena-indicators-query.png |
+| F6  | Engineering housekeeping                  | Done        | Ruff 65 -> 0 errors, tests/test_indicators.py, docs/ai-usage-log.md, docs/06-risks-and-cost.md, docs/evidence/20261218-lab-audit-clean.png, docs/evidence/20261218-lab-budget-end.png |
 
 ## Features
 
@@ -104,14 +104,17 @@ Done when: validation passes and Athena queries run on both raw and curated tabl
 
 ## Remaining tasks
 
-- All features F1 to F6 above.
-- Commit F0 and write its hash into the worklog.
-- Documentation fixes:
-  - docs/02-week1-plan.md: `local/collector.py` is marked "Not started" but is done.
-  - docs/01-roadmap.md: stray text `[wait]` on the collector and indicators line.
-  - docs/worklog/week-01.md: self-review says 9.1 hours; the session table totals 8.8 hours. Add commit hashes to items after the first.
-  - docs/04-data-source.md: duplicated `evidence/evidence/` in the screenshot path.
-  - docs/evidence: two files end in `.png.png`.
+All Week 2 features (F0 to F6), Week 1 carry-over items, and documentation fixes listed below are now **Done**:
+
+- [x] Features F0 to F6 completed with evidence and commit hashes in `docs/worklog/week-02.md`.
+- [x] Documentation fixes:
+  - [x] `docs/learner_week_plan/week1-plan.md`: `local/collector.py` and `Worklogs with real hours` marked `Done`; architecture diagram path updated.
+  - [x] `docs/01-roadmap.md`: stray text `[wait]` removed.
+  - [x] `docs/worklog/week-01.md`: hours aligned at `8.8 hours` and commit hashes added.
+  - [x] `docs/04-data-source.md`: duplicated `evidence/evidence/` fixed and verification items completed.
+  - [x] `docs/evidence/`: duplicate `.png.png` files renamed.
+  - [x] `docs/ai-usage-log.md`: empty "What I did" rows filled and Week 2 entries logged.
+  - [x] `docs/06-risks-and-cost.md`: Week 2 actual spend (`$0 of $50`) recorded.
 
 ## Working rules
 

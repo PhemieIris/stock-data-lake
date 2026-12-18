@@ -52,36 +52,23 @@ EventBridge (cron) -> Lambda collector -> S3 raw (dt=/ticker=)
 
 Details: docs/03-architecture.md.
 
-## 6. Current status (2026-12-10)
+## 6. Current status (2026-12-18)
 
-Week 1 runs 2026-12-08 to 2026-12-11. The week 1 report is due 2026-12-11.
+Week 2 runs 2026-12-14 to 2026-12-18. All Week 2 features (F0 to F6) are complete:
+- F0: `local/indicators.py` implemented; sample CSVs, charts, and hand calculation (`docs/evidence/indicators/hand-calc.md`) committed.
+- F1: `lambda/collector/lambda_function.py` deployed as `stock-collector` in `us-east-1` (`LabRole`, no VPC, 7-day log retention) with EventBridge rule `stock-collector-daily` (tested and left `DISABLED`).
+- F2: Historical backfill (~100 sessions per ticker for AAPL, MSFT, GOOGL, AMZN, TSLA) landed in S3; `outputsize=full` verified as premium-only in `docs/04-data-source.md`.
+- F3: Athena database `stock_data_lake` and external table `raw_prices` created with partition projection (`sql/01_create_raw_table.sql`, `sql/02_query_raw_samples.sql`).
+- F4: AWS Glue Python Shell job `stock-indicators` (`glue/indicators_job.py`) deployed and run, writing Snappy Parquet to `curated/indicators/ticker=XXX/part-0000.parquet`.
+- F5: Validation (`local/validate.py`, `docs/evidence/indicators/validation.md`) passed across all 5 tickers (max abs diff <= 5.00e-07); Athena curated table (`sql/curated_indicators.sql`) and signal queries (`sql/signals.sql`) verified.
+- F6: Ruff lint errors reduced from 65 to 0; offline unit tests added (`tests/test_indicators.py`); docs, AI usage log, cost log (`$0 of $50`), and clean end-of-session audit completed.
 
-Done:
-- Assignment analysis, 4-week roadmap, week 1 plan.
-- Alpha Vantage selected; Terms of Service reviewed (docs/04-data-source.md).
-- Repository skeleton and documentation set created.
-- local/test_api.py written and its offline self-test passes.
-- Learner Lab confirmed available.
+## 7. Next actions (Week 3)
 
-Not yet confirmed as done (verify and tick in docs/02-week1-plan.md):
-- Alpha Vantage API key obtained and test_api.py run against the live API.
-- Git repository created and pushed.
-- Architecture diagram drawn.
-- Worklog entries with real hours for each day.
-
-Not started:
-- local/collector.py and local/indicators.py.
-- AWS foundation in Learner Lab (docs/07-aws-foundation.md).
-
-## 7. Next actions
-
-1. Obtain the API key, run local/test_api.py, capture the output as evidence.
-2. Complete the AWS foundation steps and capture screenshots (Account ID, Region, time).
-3. Create and push the Git repository; confirm .env and data/ are not tracked.
-4. Draw the architecture diagram and export it to docs/report/.
-5. Write local/collector.py and local/indicators.py if time allows.
-6. Fill every worklog with real hours and update docs/ai-usage-log.md.
-7. Submit the week 1 report before the deadline.
+1. Create SNS topic and email subscription; implement and deploy the Lambda alerter for RSI (>70 / <30) and MACD crossings.
+2. Configure a dedicated Athena workgroup with scan limits and automated chart generation to S3.
+3. Add CloudWatch alarms/monitoring and perform a security and cost review.
+4. Capture core infrastructure as CloudFormation templates in `iac/` validated with `cfn-lint`.
 
 ## 8. Working conventions
 
