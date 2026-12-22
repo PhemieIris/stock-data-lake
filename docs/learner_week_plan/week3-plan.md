@@ -169,7 +169,7 @@ aws athena list-work-groups --region us-east-1
 ## 9. Definition of done for Week 3
 
 - [x] G0: branch wording fixed (`master`), CI runs on `master`
-- [ ] G1: SNS topic and confirmed email subscription
+- [x] G1: SNS topic and confirmed email subscription
 - [ ] G2: alerter sends a conditional email for RSI and MACD signals
 - [ ] G3: Athena workgroup with scan limit in use
 - [ ] G4: automatic end-to-end run and a real alert email
