@@ -7,7 +7,7 @@
 * **Supervisor:** Huynh Xuan Phung
 * **Project:** Stock Market Data Lake
 * **Total actual time:** **<X.X hours>** (requirement: at least 8.0 hours)
-* **Repository:** <repository name> (branch: main)
+* **Repository:** <repository name> (branch: master)
 
 ---
 

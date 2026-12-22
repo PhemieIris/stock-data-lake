@@ -7,7 +7,7 @@
 - **Supervisor:** Huỳnh Xuân Phụng
 - **Project:** Stock Market Data Lake
 - **Total actual time:** **8.8 hours** (requirement: at least 8.0 hours)
-- **Repository:** PhemieIris/stock-data-lake (branch: main)
+- **Repository:** PhemieIris/stock-data-lake (branch: master)
 
 ---
 
