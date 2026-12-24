@@ -170,6 +170,19 @@ def collect(tickers: list[str], api_key: str, bucket: str, dt: str, outputsize: 
     return results
 
 
+def start_indicators_job(files_written: int) -> str:
+    """Start the Glue indicators job when new raw files were written and return a status label."""
+    if files_written == 0:
+        return "skipped_no_new_data"
+    try:
+        run = boto3.client("glue").start_job_run(JobName=os.environ["GLUE_JOB_NAME"])
+    except ClientError as error:
+        if error.response["Error"]["Code"] == "ConcurrentRunsExceededException":
+            return "skipped_already_running"
+        raise
+    return f"started:{run['JobRunId']}"
+
+
 def lambda_handler(event: dict[str, object], context: object) -> dict[str, object]:
     """Run the collector for today's UTC dt partition and raise when any ticker failed."""
     api_key = os.environ["ALPHAVANTAGE_API_KEY"]
@@ -192,4 +205,7 @@ def lambda_handler(event: dict[str, object], context: object) -> dict[str, objec
     if failed:
         message = f"Collector failed for: {', '.join(failed)}"
         raise RuntimeError(message)
-    return {"dt": dt, "results": results}
+    files_written = sum(1 for status in results.values() if status.startswith("ok ("))
+    glue_status = start_indicators_job(files_written)
+    log.info("glue: %s", glue_status)
+    return {"dt": dt, "results": results, "glue": glue_status}

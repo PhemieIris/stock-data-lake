@@ -172,7 +172,7 @@ aws athena list-work-groups --region us-east-1
 - [x] G1: SNS topic and confirmed email subscription
 - [x] G2: alerter sends a conditional email for RSI and MACD signals
 - [x] G3: Athena workgroup with scan limit in use
-- [ ] G4: automatic end-to-end run and a real alert email
+- [x] G4: automatic end-to-end run and a real alert email
 - [ ] G5: CloudWatch alarms tested
 - [ ] G6: charts in S3 (or documented fallback)
 - [ ] G7: CloudFormation templates pass `cfn-lint` and redeploy once
