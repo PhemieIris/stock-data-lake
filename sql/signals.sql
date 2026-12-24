@@ -1,4 +1,4 @@
--- Signal queries on stock_data_lake.indicators. Run each statement separately.
+-- Workgroup: stock-lake-wg. Signal queries on stock_data_lake.indicators. Run each statement separately
 
 -- Q1: preview rows with partition pruning on one ticker
 SELECT ticker, trade_date, close, sma_20, sma_50, rsi_14, macd, macd_signal, macd_hist
