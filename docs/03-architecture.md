@@ -16,7 +16,11 @@ EventBridge Rule (cron) -> Lambda collector -> S3 raw: raw/prices/dt=YYYY-MM-DD/
                            Lambda alerter -> Athena (workgroup stock-lake-wg) -> SNS (stock-signals) -> email
                                  |
                            S3 alerts: alerts/dt=YYYY-MM-DD/signals.json
-CloudWatch: logs and alarms for Lambda and Glue
+
+Failure / ops path:
+Lambda Errors >= 1 -> CloudWatch Alarms (stock-collector-errors, stock-alerter-errors) -> SNS (stock-ops-alarms) -> email
+Glue Job State Change (FAILED/TIMEOUT/ERROR) -> EventBridge Rule (stock-glue-failed) ---> SNS (stock-ops-alarms) -> email
+CloudWatch Logs: 7-day retention on Lambda and Glue log groups
 ```
 
 ## Components
@@ -29,10 +33,12 @@ CloudWatch: logs and alarms for Lambda and Glue
 | Glue Data Catalog / Athena DDL             | Registers schema and partitions via partition projection | No Glue Crawler; partition projection on `dt` and `ticker`                                               |
 | Glue Job (`stock-indicators`)              | Computes SMA20, SMA50, RSI14, MACD                       | Python Shell (`0.0625 DPU`); triggered by collector via `StartJobRun`                                    |
 | EventBridge Rule (`stock-glue-succeeded`)  | Triggers the alerter when `stock-indicators` succeeds    | Matches `Glue Job State Change` (`SUCCEEDED`); kept `DISABLED` outside tests                             |
+| EventBridge Rule (`stock-glue-failed`)     | Routes Glue job failures to operational alarms           | Matches `Glue Job State Change` (`FAILED`, `TIMEOUT`, `ERROR`) -> `stock-ops-alarms`                     |
 | Athena                                     | Queries raw and indicator tables                         | Dedicated workgroup `stock-lake-wg` (10 MB per-query scan limit), output to `athena-results/`            |
 | Lambda alerter (`stock-alerter`)           | Queries the latest signals and publishes to SNS          | Triggered by the `Glue Job State Change` rule; writes idempotency marker to `alerts/dt=YYYY-MM-DD/`      |
 | SNS (`stock-signals`)                      | Sends alert digest emails                                | Conditional alert (publishes only when at least one ticker triggers RSI or MACD crossover)               |
-| CloudWatch                                 | Logs and alarms                                          | 7-day log retention on Lambda and Glue log groups                                                        |
+| SNS (`stock-ops-alarms`)                   | Sends operational failure alarm emails                   | Receives notifications from CloudWatch alarms and `stock-glue-failed` EventBridge rule                   |
+| CloudWatch                                 | Logs and metric alarms                                   | 7-day log retention on Lambda/Glue log groups; `Errors >= 1` alarms on `stock-collector`/`stock-alerter` |
 
 ## Diagram checklist
 
