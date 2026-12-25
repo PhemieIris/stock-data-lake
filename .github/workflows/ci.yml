@@ -81,10 +81,8 @@ jobs:
             exit 1
           fi
 
-          OTHER_REGIONS=$(grep -rnE "(us-east-2|us-west-[12]|ap-[a-z]+-[1-3]|eu-[a-z]+-[1-3])" iac/ src/ local/ 2>/dev/null)
-          if [ -n "$OTHER_REGIONS" ]; then
-            echo "ERROR: Non-compliant AWS region detected (must strictly use us-east-1):"
-            echo "$OTHER_REGIONS"
+          if grep -rnE "(us-east-2|us-west-[12]|ap-[a-z]+-[1-3]|eu-[a-z]+-[1-3])" iac/ src/ local/ 2>/dev/null; then
+            echo "ERROR: Non-compliant AWS region detected (must strictly use us-east-1)!"
             exit 1
           fi
 
