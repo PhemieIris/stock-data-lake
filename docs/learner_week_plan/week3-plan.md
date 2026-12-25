@@ -174,7 +174,7 @@ aws athena list-work-groups --region us-east-1
 - [x] G3: Athena workgroup with scan limit in use
 - [x] G4: automatic end-to-end run and a real alert email
 - [x] G5: CloudWatch alarms tested
-- [ ] G6: charts in S3 (or documented fallback)
+- [x] G6: charts in S3 (or documented fallback)
 - [ ] G7: CloudFormation templates pass `cfn-lint` and redeploy once
 - [ ] Clean end-of-session audit, budget screenshot, spend noted
 - [ ] `docs/ai-usage-log.md` updated as work happens

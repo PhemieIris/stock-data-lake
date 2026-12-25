@@ -19,7 +19,7 @@
 |---|---|---|
 | Lambda | On-demand / scheduled once per day (`stock-collector`), 128–256 MB, no VPC, EventBridge rule kept `DISABLED` outside tests | $0.00 (Free Tier / negligible) |
 | S3 | Single bucket (`stock-lake-haduyanh-001`), Snappy Parquet in curated zone, lifecycle rules on raw/athena-results | $0.00 (Free Tier / negligible) |
-| Glue | Python Shell (`stock-indicators`) at smallest capacity (`0.0625 DPU`), on-demand only, no Glue Crawler | $0.00 (negligible; rounded to $0 in Learner Lab panel) |
+| Glue | Python Shell (`stock-indicators`) at smallest capacity (`0.0625 DPU`), on-demand only, no Glue Crawler; added PNG chart rendering step (`matplotlib`, pinned with `numpy<2,pandas<2.2,pyarrow<16`) | $0.00 (negligible; rounded to $0 in Learner Lab panel) |
 | Athena | Dedicated workgroup `stock-lake-wg` (10 MB per-query scan limit), partition projection (`dt`, `ticker`), and Parquet columnar scan (`19.62 KB` scanned on signal query) | $0.00 (negligible) |
 | SNS | Two topics (`stock-signals` for conditional signal digests, `stock-ops-alarms` for operational failures), single owner email subscription | $0.00 (Free Tier / negligible) |
 | CloudWatch Logs | 7-day log retention on `/aws/lambda/stock-collector`, `/aws/lambda/stock-alerter`, `/aws-glue/python-jobs/output`, and `/aws-glue/python-jobs/error` | $0.00 (Free Tier / negligible) |

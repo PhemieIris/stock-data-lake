@@ -5,6 +5,7 @@
 ```
 s3://<bucket>/raw/prices/dt=2026-12-10/ticker=AAPL/data.json
 s3://<bucket>/curated/indicators/ticker=AAPL/part-0000.parquet
+s3://<bucket>/curated/charts/ticker=AAPL/latest.png
 s3://<bucket>/athena-results/
 ```
 

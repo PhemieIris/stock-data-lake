@@ -21,6 +21,53 @@ MIN_SESSIONS = 50
 NUMERIC_COLUMNS = ["open", "high", "low", "close", "volume"]
 OUTPUT_COLUMNS = ["ticker", "trade_date", "close", "sma_20", "sma_50", "rsi_14", "ema_12", "ema_26", "macd", "macd_signal", "macd_hist"]
 KEY_PATTERN = re.compile(r"dt=([^/]+)/ticker=([^/]+)/data\.json$")
+CHART_PREFIX = "curated/charts"
+
+
+def render_chart_png(group: pd.DataFrame, ticker: str) -> bytes:
+    """Render the three-panel chart (price with SMA, RSI, MACD) for one ticker as PNG bytes."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    figure, (ax_price, ax_rsi, ax_macd) = plt.subplots(3, 1, figsize=(10, 9), sharex=True, gridspec_kw={"height_ratios": [3, 1.5, 1.5]})
+    dates = pd.to_datetime(group["trade_date"])
+    ax_price.plot(dates, group["close"], label="Close", color="black", linewidth=1.2)
+    ax_price.plot(dates, group["sma_20"], label="SMA 20", color="tab:blue")
+    ax_price.plot(dates, group["sma_50"], label="SMA 50", color="tab:orange")
+    ax_price.set_title(f"{ticker} - price, SMA, RSI and MACD (AWS Glue output)")
+    ax_price.legend(loc="upper left")
+    ax_price.grid(alpha=0.3)
+    ax_rsi.plot(dates, group["rsi_14"], color="tab:purple", label="RSI 14")
+    ax_rsi.axhline(70, color="tab:red", linestyle="--", linewidth=0.8)
+    ax_rsi.axhline(30, color="tab:green", linestyle="--", linewidth=0.8)
+    ax_rsi.set_ylim(0, 100)
+    ax_rsi.legend(loc="upper left")
+    ax_rsi.grid(alpha=0.3)
+    colors = np.where(group["macd_hist"] >= 0, "tab:green", "tab:red")
+    ax_macd.bar(dates, group["macd_hist"], color=colors, width=0.8, label="Histogram")
+    ax_macd.plot(dates, group["macd"], color="tab:blue", label="MACD")
+    ax_macd.plot(dates, group["macd_signal"], color="tab:orange", label="Signal")
+    ax_macd.legend(loc="upper left")
+    ax_macd.grid(alpha=0.3)
+    figure.autofmt_xdate()
+    figure.tight_layout()
+    buffer = io.BytesIO()
+    figure.savefig(buffer, format="png", dpi=120)
+    plt.close(figure)
+    return buffer.getvalue()
+
+
+def upload_charts(result: pd.DataFrame, bucket: str) -> int:
+    """Upload one latest.png per ticker to S3 and return how many charts were written."""
+    client = boto3.client("s3")
+    count = 0
+    for ticker, group in result.groupby("ticker", sort=True):
+        body = render_chart_png(group.sort_values("trade_date"), str(ticker))
+        client.put_object(Bucket=bucket, Key=f"{CHART_PREFIX}/ticker={ticker}/latest.png", Body=body, ContentType="image/png")
+        count += 1
+    return count
 
 
 def list_raw_keys(client: object, bucket: str, prefix: str) -> list[str]:
@@ -141,11 +188,18 @@ def write_curated(client: object, bucket: str, prefix: str, result: pd.DataFrame
 
 
 def run(client: object, bucket: str, raw_prefix: str, out_prefix: str, tickers: list[str] | None) -> dict[str, int]:
-    """Run the full pipeline: load raw, deduplicate, compute indicators, write Parquet."""
+    """Run the full pipeline: load raw, deduplicate, compute indicators, write Parquet, and upload charts."""
     raw = load_raw(client, bucket, raw_prefix, tickers)
     unique = deduplicate(raw)
     sys.stdout.write(f"Raw rows: {len(raw)}, unique (ticker, trade_date) rows: {len(unique)}\n")
-    return write_curated(client, bucket, out_prefix, compute_all(unique))
+    result = compute_all(unique)
+    counts = write_curated(client, bucket, out_prefix, result)
+    try:
+        uploaded = upload_charts(result, bucket)
+        print(f"charts uploaded: {uploaded}")
+    except Exception as error:
+        print(f"charts failed: {error!r}")
+    return counts
 
 
 def main(argv: list[str] | None = None) -> int:
