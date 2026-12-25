@@ -10,6 +10,7 @@ repos:
     rev: v5.0.0
     hooks:
       - id: check-yaml
+        args: [--unsafe]
       - id: check-json
       - id: check-added-large-files
         args: ["--maxkb=200"] # Chặn mọi file > 200KB

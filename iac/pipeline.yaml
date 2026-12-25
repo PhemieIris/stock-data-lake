@@ -1,0 +1,274 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Stock Data Lake pipeline - collector and alerter Lambda functions, Glue indicators job, EventBridge rules and CloudWatch alarms (uses LabRole, creates no IAM resources).
+
+Parameters:
+  EnvName:
+    Type: String
+    Default: cfn
+    AllowedPattern: "[a-z0-9]+"
+    Description: Short suffix added to resource names; must match the foundation stack.
+  LabRoleArn:
+    Type: String
+    AllowedPattern: "arn:aws:iam::[0-9]{12}:role/LabRole"
+    Description: ARN of LabRole, used by Lambda and Glue.
+  BucketName:
+    Type: String
+    Description: Data lake bucket from the foundation stack; the artifacts prefix must already hold the zips and the Glue script.
+  ArtifactPrefix:
+    Type: String
+    Default: artifacts
+    Description: S3 prefix holding lambda/collector.zip, lambda/alerter.zip and glue/indicators_job.py.
+  SignalsTopicArn:
+    Type: String
+    Description: SNS topic for signal emails (foundation output).
+  OpsTopicArn:
+    Type: String
+    Description: SNS topic for operational alarms (foundation output).
+  WorkGroupName:
+    Type: String
+    Description: Athena workgroup used by the alerter (foundation output).
+  DatabaseName:
+    Type: String
+    Description: Glue database used by the alerter (foundation output).
+  AlphaVantageApiKey:
+    Type: String
+    NoEcho: true
+    Description: Alpha Vantage API key; never commit it.
+  CollectorSchedule:
+    Type: String
+    Default: cron(0 23 ? * MON-FRI *)
+    Description: EventBridge schedule of the collector (UTC); the rule is created DISABLED.
+  ReservedConcurrency:
+    Type: Number
+    Default: 1
+    MinValue: 0
+    Description: Reserved concurrency per Lambda function; 0 skips it for accounts with a low concurrency limit.
+
+Conditions:
+  UseReservedConcurrency: !Not [!Equals [!Ref ReservedConcurrency, 0]]
+
+Resources:
+  CollectorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/stock-collector-${EnvName}
+      RetentionInDays: 7
+
+  AlerterLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/stock-alerter-${EnvName}
+      RetentionInDays: 7
+
+  CollectorFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: CollectorLogGroup
+    Properties:
+      FunctionName: !Sub stock-collector-${EnvName}
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 256
+      Timeout: 55
+      ReservedConcurrentExecutions:
+        !If [
+          UseReservedConcurrency,
+          !Ref ReservedConcurrency,
+          !Ref AWS::NoValue,
+        ]
+      Code:
+        S3Bucket: !Ref BucketName
+        S3Key: !Sub ${ArtifactPrefix}/lambda/collector.zip
+      Environment:
+        Variables:
+          ALPHAVANTAGE_API_KEY: !Ref AlphaVantageApiKey
+          BUCKET: !Ref BucketName
+          GLUE_JOB_NAME: !Ref IndicatorsJob
+          OUTPUTSIZE: compact
+          TICKERS: AAPL,MSFT,GOOGL,AMZN,TSLA
+
+  AlerterFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: AlerterLogGroup
+    Properties:
+      FunctionName: !Sub stock-alerter-${EnvName}
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 256
+      Timeout: 45
+      ReservedConcurrentExecutions:
+        !If [
+          UseReservedConcurrency,
+          !Ref ReservedConcurrency,
+          !Ref AWS::NoValue,
+        ]
+      Code:
+        S3Bucket: !Ref BucketName
+        S3Key: !Sub ${ArtifactPrefix}/lambda/alerter.zip
+      Environment:
+        Variables:
+          TOPIC_ARN: !Ref SignalsTopicArn
+          BUCKET: !Ref BucketName
+          WORKGROUP: !Ref WorkGroupName
+          DATABASE: !Ref DatabaseName
+
+  IndicatorsJob:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: !Sub stock-indicators-${EnvName}
+      Role: !Ref LabRoleArn
+      GlueVersion: "3.0"
+      MaxCapacity: 0.0625
+      Timeout: 10
+      ExecutionProperty:
+        MaxConcurrentRuns: 1
+      Command:
+        Name: pythonshell
+        PythonVersion: "3.9"
+        ScriptLocation: !Sub s3://${BucketName}/${ArtifactPrefix}/glue/indicators_job.py
+      DefaultArguments:
+        library-set: analytics
+        "--additional-python-modules": matplotlib==3.9.4,numpy<2,pandas<2.2,pyarrow<16
+        "--bucket": !Ref BucketName
+        "--raw-prefix": raw/prices/
+        "--curated-prefix": curated/indicators/
+
+  CollectorScheduleRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub stock-collector-daily-${EnvName}
+      ScheduleExpression: !Ref CollectorSchedule
+      State: DISABLED
+      Targets:
+        - Id: collector
+          Arn: !GetAtt CollectorFunction.Arn
+
+  CollectorSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref CollectorFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt CollectorScheduleRule.Arn
+
+  GlueSucceededRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub stock-glue-succeeded-${EnvName}
+      State: DISABLED
+      EventPattern:
+        source:
+          - aws.glue
+        detail-type:
+          - Glue Job State Change
+        detail:
+          jobName:
+            - !Ref IndicatorsJob
+          state:
+            - SUCCEEDED
+      Targets:
+        - Id: alerter
+          Arn: !GetAtt AlerterFunction.Arn
+
+  GlueSucceededPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref AlerterFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt GlueSucceededRule.Arn
+
+  GlueFailedRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub stock-glue-failed-${EnvName}
+      State: ENABLED
+      EventPattern:
+        source:
+          - aws.glue
+        detail-type:
+          - Glue Job State Change
+        detail:
+          jobName:
+            - !Ref IndicatorsJob
+          state:
+            - FAILED
+            - TIMEOUT
+            - ERROR
+      Targets:
+        - Id: ops-topic
+          Arn: !Ref OpsTopicArn
+          InputTransformer:
+            InputPathsMap:
+              job: $.detail.jobName
+              state: $.detail.state
+              run: $.detail.jobRunId
+              msg: $.detail.message
+            InputTemplate: '"Glue job <job> ended with state <state>. Run: <run>. Message: <msg>"'
+
+  CollectorErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub stock-collector-errors-${EnvName}
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref CollectorFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref OpsTopicArn
+      OKActions:
+        - !Ref OpsTopicArn
+
+  AlerterErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub stock-alerter-errors-${EnvName}
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref AlerterFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref OpsTopicArn
+      OKActions:
+        - !Ref OpsTopicArn
+
+  AlerterThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub stock-alerter-throttles-${EnvName}
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref AlerterFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref OpsTopicArn
+
+Outputs:
+  CollectorFunctionName:
+    Value: !Ref CollectorFunction
+  AlerterFunctionName:
+    Value: !Ref AlerterFunction
+  IndicatorsJobName:
+    Value: !Ref IndicatorsJob

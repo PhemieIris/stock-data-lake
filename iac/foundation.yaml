@@ -1,0 +1,133 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Stock Data Lake foundation - private S3 data lake, SNS topics, Athena workgroup and Glue database (no IAM resources; LabRole is used by the pipeline stack).
+
+Parameters:
+  EnvName:
+    Type: String
+    Default: cfn
+    AllowedPattern: "[a-z0-9]+"
+    Description: Short suffix added to resource names so a test copy can coexist with the hand-built resources.
+  BucketName:
+    Type: String
+    AllowedPattern: "[a-z0-9][a-z0-9-]{2,62}"
+    Description: Globally unique name of the data lake bucket.
+  AlertEmail:
+    Type: String
+    AllowedPattern: "[^@ ]+@[^@ ]+\\.[^@ ]+"
+    Description: Email address that receives signal and operations notifications.
+
+Resources:
+  DataLakeBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-athena-results
+            Status: Enabled
+            Prefix: athena-results/
+            ExpirationInDays: 7
+          - Id: abort-multipart
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  SignalsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub stock-signals-${EnvName}
+
+  SignalsSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref SignalsTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  OpsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub stock-ops-alarms-${EnvName}
+
+  OpsSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref OpsTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  OpsTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref OpsTopic
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowEventBridgeRulesInThisAccount
+            Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref OpsTopic
+            Condition:
+              ArnLike:
+                aws:SourceArn: !Sub arn:${AWS::Partition}:events:${AWS::Region}:${AWS::AccountId}:rule/*
+          - Sid: AllowCloudWatchAlarmsInThisAccount
+            Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref OpsTopic
+            Condition:
+              ArnLike:
+                aws:SourceArn: !Sub arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:*
+
+  AnalyticsWorkGroup:
+    Type: AWS::Athena::WorkGroup
+    Properties:
+      Name: !Sub stock-lake-wg-${EnvName}
+      State: ENABLED
+      RecursiveDeleteOption: true
+      WorkGroupConfiguration:
+        EnforceWorkGroupConfiguration: true
+        PublishCloudWatchMetricsEnabled: false
+        BytesScannedCutoffPerQuery: 10485760
+        EngineVersion:
+          SelectedEngineVersion: Athena engine version 3
+        ResultConfiguration:
+          OutputLocation: !Sub s3://${DataLakeBucket}/athena-results/
+          EncryptionConfiguration:
+            EncryptionOption: SSE_S3
+
+  GlueDatabase:
+    Type: AWS::Glue::Database
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseInput:
+        Name: !Sub stock_data_lake_${EnvName}
+        Description: Raw prices and curated indicators for the Stock Data Lake.
+
+Outputs:
+  BucketName:
+    Value: !Ref DataLakeBucket
+  SignalsTopicArn:
+    Value: !Ref SignalsTopic
+  OpsTopicArn:
+    Value: !Ref OpsTopic
+  WorkGroupName:
+    Value: !Ref AnalyticsWorkGroup
+  DatabaseName:
+    Value: !Ref GlueDatabase

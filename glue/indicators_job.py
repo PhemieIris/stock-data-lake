@@ -187,13 +187,13 @@ def write_curated(client: object, bucket: str, prefix: str, result: pd.DataFrame
     return counts
 
 
-def run(client: object, bucket: str, raw_prefix: str, out_prefix: str, tickers: list[str] | None) -> dict[str, int]:
+def run(client: object, bucket: str, raw_prefix: str, curated_prefix: str, tickers: list[str] | None) -> dict[str, int]:
     """Run the full pipeline: load raw, deduplicate, compute indicators, write Parquet, and upload charts."""
     raw = load_raw(client, bucket, raw_prefix, tickers)
     unique = deduplicate(raw)
     sys.stdout.write(f"Raw rows: {len(raw)}, unique (ticker, trade_date) rows: {len(unique)}\n")
     result = compute_all(unique)
-    counts = write_curated(client, bucket, out_prefix, result)
+    counts = write_curated(client, bucket, curated_prefix, result)
     try:
         uploaded = upload_charts(result, bucket)
         print(f"charts uploaded: {uploaded}")
@@ -207,11 +207,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compute SMA, RSI and MACD from raw prices and write curated Parquet.")
     parser.add_argument("--bucket", required=True)
     parser.add_argument("--raw-prefix", default="raw/prices/")
-    parser.add_argument("--out-prefix", default="curated/indicators/")
+    parser.add_argument("--curated-prefix", default="curated/indicators/")
     parser.add_argument("--tickers", help="Comma-separated tickers; default is all found in raw.")
     args, _ = parser.parse_known_args(argv)
     tickers = [item.strip().upper() for item in args.tickers.split(",")] if args.tickers else None
-    run(boto3.client("s3"), args.bucket, args.raw_prefix, args.out_prefix, tickers)
+    run(boto3.client("s3"), args.bucket, args.raw_prefix, args.curated_prefix, tickers)
     return 0
 
 
