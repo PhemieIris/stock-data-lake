@@ -91,17 +91,35 @@ Each command lists resources that can keep costing money. Expected result for we
 
 ```bash
 export AWS_REGION=us-east-1
+export BUCKET=stock-lake-haduyanh-001
 
-aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=StockDataLake --region $AWS_REGION
+echo "=== 1. IDENTITY & TAGGED RESOURCES ==="
+aws sts get-caller-identity
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=StockDataLake --region $AWS_REGION --query "ResourceTagMappingList[].ResourceARN"
+echo "=== 2. COMPUTE & NETWORK (CHECK ZERO IDLE COST) ==="
 aws ec2 describe-instances --region $AWS_REGION --query "Reservations[].Instances[].[InstanceId,State.Name]"
 aws ec2 describe-nat-gateways --region $AWS_REGION --query "NatGateways[].[NatGatewayId,State]"
 aws ec2 describe-addresses --region $AWS_REGION
 aws ec2 describe-volumes --region $AWS_REGION --query "Volumes[].[VolumeId,State]"
-aws lambda list-functions --region $AWS_REGION --query "Functions[].FunctionName"
+echo "=== 3. SERVERLESS & ORCHESTRATION ==="
+aws lambda list-functions --region $AWS_REGION --query "Functions[].[FunctionName,VpcConfig.VpcId]"
 aws events list-rules --region $AWS_REGION --query "Rules[].[Name,State]"
+aws scheduler list-schedules --region $AWS_REGION --query "Schedules[].[Name,State]"
+echo "=== 4. GLUE & ATHENA ==="
 aws glue get-jobs --region $AWS_REGION --query "Jobs[].Name"
 aws glue get-crawlers --region $AWS_REGION --query "Crawlers[].Name"
+aws glue get-job-runs --job-name stock-indicators --region $AWS_REGION --max-items 3 --query "JobRuns[].[Id,JobRunState,StartedOn]"
+aws athena list-work-groups --region $AWS_REGION --query "WorkGroups[].[Name,State]"
+aws athena get-work-group --work-group stock-lake-wg --region $AWS_REGION --query "WorkGroup.Configuration.{BytesLimit:BytesScannedCutoffPerQuery,Enforce:EnforceWorkGroupConfiguration,Encryption:ResultConfiguration.EncryptionConfiguration.EncryptionOption,Location:ResultConfiguration.OutputLocation}"
+echo "=== 5. NOTIFICATIONS & OBSERVABILITY ==="
+aws sns list-topics --region $AWS_REGION
+aws sns list-subscriptions --region $AWS_REGION --query "Subscriptions[].[TopicArn,Endpoint,SubscriptionArn]"
+aws cloudwatch describe-alarms --region $AWS_REGION --query "MetricAlarms[].[AlarmName,StateValue]"
 aws logs describe-log-groups --region $AWS_REGION --query "logGroups[].[logGroupName,retentionInDays]"
+echo "=== 6. CLOUDFORMATION & S3 ==="
+aws cloudformation list-stacks --region $AWS_REGION --stack-status-filter CREATE_COMPLETE UPDATE_COMPLETE CREATE_IN_PROGRESS ROLLBACK_COMPLETE --query "StackSummaries[].[StackName,StackStatus]"
+aws s3 ls s3://$BUCKET/ --recursive --summarize | tail -2
+aws s3api get-bucket-lifecycle-configuration --bucket $BUCKET --region $AWS_REGION --query "Rules[].[ID,Filter.Prefix,Status,Expiration.Days]" --output table
 ```
 
 The tag search only finds tagged resources, so keep the other commands too. Also glance at the console in the Regions you might have used by accident (the console sometimes defaults to another Region); anything created there is easy to forget.

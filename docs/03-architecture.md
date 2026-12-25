@@ -40,6 +40,8 @@ CloudWatch Logs: 7-day retention on Lambda and Glue log groups
 | SNS (`stock-ops-alarms`)                   | Sends operational failure alarm emails                   | Receives notifications from CloudWatch alarms and `stock-glue-failed` EventBridge rule                   |
 | CloudWatch                                 | Logs and metric alarms                                   | 7-day log retention on Lambda/Glue log groups; `Errors >= 1` alarms on `stock-collector`/`stock-alerter` |
 
+IaC: `iac/foundation.yaml` and `iac/pipeline.yaml`.
+
 ## Diagram checklist
 
 - AWS Cloud and Region boundary (us-east-1); Alpha Vantage and the email recipient outside it
