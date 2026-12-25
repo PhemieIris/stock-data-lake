@@ -36,6 +36,9 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
 
+      - name: Lint CloudFormation templates
+        run: uv run cfn-lint iac/*.yaml
+
       - name: Gate 3 - Block Raw Data & Oversized/Bloated Files
         run: |
           echo "Checking for forbidden raw data files (*.parquet, *.zip, *.db, *.sqlite)..."
@@ -65,11 +68,6 @@ jobs:
 
       - name: Gate 4 - AWS Learner Lab & Cost-Safe Compliance
         run: |
-          echo "Validating CloudFormation templates (if present)..."
-          if [ -d "iac" ] && ls iac/*.yaml 1> /dev/null 2>&1; then
-            uv run cfn-lint iac/*.yaml
-          fi
-
           echo "Checking for forbidden AWS resources (IAM Role/User, NAT, VPC, EC2, RDS, KMS)..."
           FORBIDDEN="AWS::IAM::Role|AWS::IAM::User|AWS::EC2::NatGateway|AWS::EC2::VPC|AWS::EC2::Instance|AWS::RDS::|AWS::ElasticLoadBalancing|AWS::EC2::EIP|AWS::EC2::VPCEndpoint|VpcConfig|aws:kms"
           if grep -rnE "$FORBIDDEN"  iac/ lambda/ glue/ src/ 2>/dev/null; then
