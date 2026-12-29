@@ -160,6 +160,11 @@ def build_message(alerts: list[dict[str, Any]], signal_date: str) -> str:
     return "\n".join(lines)
 
 
+def marker_key(alert: dict[str, Any]) -> str:
+    """Return the idempotency marker key for one ticker and trade date."""
+    return f"alerts/dt={alert['trade_date']}/ticker={alert['ticker']}.json"
+
+
 def marker_exists(bucket: str, key: str) -> bool:
     """Return True when the idempotency marker object already exists."""
     try:
@@ -179,16 +184,18 @@ def lambda_handler(event: dict[str, Any], context: object) -> dict[str, Any]:
     LOGGER.info("as_of=%s tickers_checked=%d tickers_with_signals=%d", as_of, len(rows), len(alerts))
     if not alerts:
         return {"status": "no_signals", "as_of": as_of, "checked": len(rows)}
-    signal_date = max(alert["trade_date"] for alert in alerts)
     if event.get("dry_run"):
         return {"status": "dry_run", "as_of": as_of, "alerts": alerts}
     bucket = os.environ["BUCKET"]
-    key = f"alerts/dt={signal_date}/signals.json"
-    if not event.get("force") and marker_exists(bucket, key):
-        LOGGER.info("skipped: marker exists at %s", key)
-        return {"status": "skipped", "as_of": as_of, "key": key}
-    subject = f"{SUBJECT_PREFIX} {len(alerts)} ticker(s) with signals on {signal_date}"
-    boto3.client("sns").publish(TopicArn=os.environ["TOPIC_ARN"], Subject=subject, Message=build_message(alerts, signal_date))
-    boto3.client("s3").put_object(Bucket=bucket, Key=key, Body=json.dumps({"as_of": as_of, "alerts": alerts}).encode("utf-8"), ContentType="application/json")
-    LOGGER.info("sent: %s, marker written to %s", subject, key)
-    return {"status": "sent", "as_of": as_of, "key": key, "alerts": alerts}
+    pending = [alert for alert in alerts if event.get("force") or not marker_exists(bucket, marker_key(alert))]
+    if not pending:
+        LOGGER.info("skipped: all signals already sent")
+        return {"status": "skipped", "as_of": as_of}
+    signal_date = max(alert["trade_date"] for alert in pending)
+    subject = f"{SUBJECT_PREFIX} {len(pending)} ticker(s) with signals on {signal_date}"
+    boto3.client("sns").publish(TopicArn=os.environ["TOPIC_ARN"], Subject=subject, Message=build_message(pending, signal_date))
+    s3 = boto3.client("s3")
+    for alert in pending:
+        s3.put_object(Bucket=bucket, Key=marker_key(alert), Body=json.dumps({"as_of": as_of, "alerts": [alert]}).encode("utf-8"), ContentType="application/json")
+    LOGGER.info("sent: %s, %d marker(s) written", subject, len(pending))
+    return {"status": "sent", "as_of": as_of, "alerts": pending}

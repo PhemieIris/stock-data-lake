@@ -15,7 +15,7 @@ EventBridge Rule (cron) -> Lambda collector -> S3 raw: raw/prices/dt=YYYY-MM-DD/
                                  v
                            Lambda alerter -> Athena (workgroup stock-lake-wg) -> SNS (stock-signals) -> email
                                  |
-                           S3 alerts: alerts/dt=YYYY-MM-DD/signals.json
+                           S3 alerts: alerts/dt=YYYY-MM-DD/ticker=XXX.json
 
 Failure / ops path:
 Lambda Errors >= 1 -> CloudWatch Alarms (stock-collector-errors, stock-alerter-errors) -> SNS (stock-ops-alarms) -> email
@@ -35,7 +35,7 @@ CloudWatch Logs: 7-day retention on Lambda and Glue log groups
 | EventBridge Rule (`stock-glue-succeeded`)  | Triggers the alerter when `stock-indicators` succeeds    | Matches `Glue Job State Change` (`SUCCEEDED`); kept `DISABLED` outside tests                             |
 | EventBridge Rule (`stock-glue-failed`)     | Routes Glue job failures to operational alarms           | Matches `Glue Job State Change` (`FAILED`, `TIMEOUT`, `ERROR`) -> `stock-ops-alarms`                     |
 | Athena                                     | Queries raw and indicator tables                         | Dedicated workgroup `stock-lake-wg` (10 MB per-query scan limit), output to `athena-results/`            |
-| Lambda alerter (`stock-alerter`)           | Queries the latest signals and publishes to SNS          | Triggered by the `Glue Job State Change` rule; writes idempotency marker to `alerts/dt=YYYY-MM-DD/`      |
+| Lambda alerter (`stock-alerter`)           | Queries the latest signals and publishes to SNS          | Triggered by the `Glue Job State Change` rule; writes per-ticker idempotency markers to `alerts/dt=YYYY-MM-DD/ticker=XXX.json` |
 | SNS (`stock-signals`)                      | Sends alert digest emails                                | Conditional alert (publishes only when at least one ticker triggers RSI or MACD crossover)               |
 | SNS (`stock-ops-alarms`)                   | Sends operational failure alarm emails                   | Receives notifications from CloudWatch alarms and `stock-glue-failed` EventBridge rule                   |
 | CloudWatch                                 | Logs and metric alarms                                   | 7-day log retention on Lambda/Glue log groups; `Errors >= 1` alarms on `stock-collector`/`stock-alerter` |

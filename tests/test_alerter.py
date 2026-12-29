@@ -109,3 +109,143 @@ def test_resolve_as_of_validates_dates() -> None:
     assert alerter.resolve_as_of({"as_of": "2026-12-18"}) == "2026-12-18"
     with pytest.raises(ValueError):
         alerter.resolve_as_of({"as_of": "2026-13-45"})
+
+
+def test_marker_key_format() -> None:
+    """Marker key is scoped to both trade_date and ticker."""
+    assert alerter.marker_key({"ticker": "TSLA", "trade_date": "2026-12-18"}) == "alerts/dt=2026-12-18/ticker=TSLA.json"
+
+
+def _make_athena_row(**overrides: str) -> dict[str, str | None]:
+    """Build a raw string Athena row for lambda_handler tests."""
+    row: dict[str, str | None] = {
+        "ticker": "AAPL",
+        "trade_date": "2026-12-18",
+        "close": "100.0",
+        "rsi_14": "50.0",
+        "macd": "0.5",
+        "macd_signal": "0.4",
+        "macd_hist": "0.1",
+        "prev_macd_hist": "0.2",
+    }
+    row.update(overrides)
+    return row
+
+
+def _not_found_error() -> Exception:
+    """Build a 404 ClientError compatible with both botocore and the offline stub."""
+    err = alerter.ClientError({"Error": {"Code": "404"}}, "HeadObject")
+    if not hasattr(err, "response"):
+        err.response = {"Error": {"Code": "404"}}
+    return err
+
+
+def _setup_handler_fakes(monkeypatch: pytest.MonkeyPatch, initial_markers: dict[str, bytes] | None = None):
+    """Patch env vars and boto3 S3/SNS clients for offline lambda_handler tests."""
+    s3_store: dict[str, bytes] = dict(initial_markers or {})
+    published: list[dict[str, str]] = []
+
+    class FakeS3:
+        def head_object(self, Bucket: str, Key: str) -> dict[str, str]:
+            if Key not in s3_store:
+                raise _not_found_error()
+            return {"Key": Key}
+
+        def put_object(self, Bucket: str, Key: str, Body: bytes, ContentType: str) -> dict[str, str]:
+            s3_store[Key] = Body
+            return {"Key": Key}
+
+    class FakeSNS:
+        def publish(self, TopicArn: str, Subject: str, Message: str) -> dict[str, str]:
+            published.append({"TopicArn": TopicArn, "Subject": Subject, "Message": Message})
+            return {"MessageId": "msg-1"}
+
+    def fake_client(service: str):
+        if service == "s3":
+            return FakeS3()
+        if service == "sns":
+            return FakeSNS()
+        raise AssertionError(f"Unexpected boto3 service: {service}")
+
+    monkeypatch.setenv("BUCKET", "test-bucket")
+    monkeypatch.setenv("TOPIC_ARN", "arn:aws:sns:us-east-1:123456789012:stock-signals")
+    monkeypatch.setattr(alerter.boto3, "client", fake_client, raising=False)
+    return s3_store, published
+
+
+def test_delayed_ticker_still_alerts_same_day(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run 1 alerts AAPL on day D; Run 2 when TSLA arrives on day D alerts only TSLA."""
+    s3_store, published = _setup_handler_fakes(monkeypatch)
+
+    aapl_row = _make_athena_row(ticker="AAPL", trade_date="2026-12-18", rsi_14="75.0")
+    tsla_row = _make_athena_row(ticker="TSLA", trade_date="2026-12-18", rsi_14="25.0")
+
+    monkeypatch.setattr(alerter, "run_query", lambda as_of: [aapl_row])
+    res1 = alerter.lambda_handler({"as_of": "2026-12-18"}, None)
+    assert res1["status"] == "sent"
+    assert [a["ticker"] for a in res1["alerts"]] == ["AAPL"]
+    assert "alerts/dt=2026-12-18/ticker=AAPL.json" in s3_store
+    assert len(published) == 1
+    assert "AAPL" in published[0]["Message"]
+
+    monkeypatch.setattr(alerter, "run_query", lambda as_of: [aapl_row, tsla_row])
+    res2 = alerter.lambda_handler({"as_of": "2026-12-18"}, None)
+    assert res2["status"] == "sent"
+    assert [a["ticker"] for a in res2["alerts"]] == ["TSLA"]
+    assert "alerts/dt=2026-12-18/ticker=TSLA.json" in s3_store
+    assert len(published) == 2
+    assert "TSLA" in published[1]["Message"]
+    assert "AAPL" not in published[1]["Message"]
+
+
+def test_stale_ticker_not_resent_when_new_day_ticker_alerts(monkeypatch: pytest.MonkeyPatch) -> None:
+    """AAPL stuck at D-1 (already alerted) is not resent when MSFT triggers on day D."""
+    s3_store, published = _setup_handler_fakes(
+        monkeypatch,
+        initial_markers={"alerts/dt=2026-12-17/ticker=AAPL.json": b"{}"},
+    )
+
+    aapl_stale = _make_athena_row(ticker="AAPL", trade_date="2026-12-17", rsi_14="75.0")
+    msft_new = _make_athena_row(ticker="MSFT", trade_date="2026-12-18", rsi_14="25.0")
+
+    monkeypatch.setattr(alerter, "run_query", lambda as_of: [aapl_stale, msft_new])
+    res = alerter.lambda_handler({"as_of": "2026-12-18"}, None)
+    assert res["status"] == "sent"
+    assert [a["ticker"] for a in res["alerts"]] == ["MSFT"]
+    assert "alerts/dt=2026-12-18/ticker=MSFT.json" in s3_store
+    assert len(published) == 1
+    assert "2026-12-18" in published[0]["Subject"]
+    assert "MSFT" in published[0]["Message"]
+    assert "AAPL" not in published[0]["Message"]
+
+
+def test_all_markers_exist_skips_and_force_resends(monkeypatch: pytest.MonkeyPatch) -> None:
+    """When all ticker markers exist, skip unless force=True."""
+    _, published = _setup_handler_fakes(
+        monkeypatch,
+        initial_markers={"alerts/dt=2026-12-18/ticker=AAPL.json": b"{}"},
+    )
+    aapl_row = _make_athena_row(ticker="AAPL", trade_date="2026-12-18", rsi_14="75.0")
+    monkeypatch.setattr(alerter, "run_query", lambda as_of: [aapl_row])
+
+    skipped = alerter.lambda_handler({"as_of": "2026-12-18"}, None)
+    assert skipped == {"status": "skipped", "as_of": "2026-12-18"}
+    assert len(published) == 0
+
+    forced = alerter.lambda_handler({"as_of": "2026-12-18", "force": True}, None)
+    assert forced["status"] == "sent"
+    assert [a["ticker"] for a in forced["alerts"]] == ["AAPL"]
+    assert len(published) == 1
+
+
+def test_dry_run_skips_sns_and_s3(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Dry run returns alerts without publishing to SNS or writing markers."""
+    s3_store, published = _setup_handler_fakes(monkeypatch)
+    aapl_row = _make_athena_row(ticker="AAPL", trade_date="2026-12-18", rsi_14="75.0")
+    monkeypatch.setattr(alerter, "run_query", lambda as_of: [aapl_row])
+
+    res = alerter.lambda_handler({"as_of": "2026-12-18", "dry_run": True}, None)
+    assert res["status"] == "dry_run"
+    assert [a["ticker"] for a in res["alerts"]] == ["AAPL"]
+    assert s3_store == {}
+    assert published == []
