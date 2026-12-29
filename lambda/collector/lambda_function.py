@@ -156,12 +156,13 @@ def collect(tickers: list[str], api_key: str, bucket: str, dt: str, outputsize: 
         try:
             rows = to_rows(fetch_daily(ticker, api_key, outputsize))
         except QuotaError as exc:
-            log.error("%s: %s", ticker, exc)
+            log.error("%s: %s", ticker, redact(str(exc), api_key))
             results[ticker] = "failed (quota or key problem, run stopped)"
             break
         except AlphaVantageError as exc:
-            log.error("%s: %s", ticker, exc)
-            results[ticker] = f"failed: {exc}"
+            message = redact(str(exc), api_key)
+            log.error("%s: %s", ticker, message)
+            results[ticker] = f"failed: {message}"
             continue
         write_rows(bucket, key, rows)
         results[ticker] = f"ok ({len(rows)} rows, {rows[0]['trade_date']} to {rows[-1]['trade_date']})"
