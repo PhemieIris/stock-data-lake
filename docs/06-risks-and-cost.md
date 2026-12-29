@@ -13,7 +13,7 @@
 | Cannot explain code at the oral exam | Compute RSI and MACD by hand once, log AI usage immediately |
 | Late submission | Submit well before the deadline |
 
-## Cost (updated as of 2026-12-25, Week 3)
+## Cost (updated as of 2026-12-29, post-Week 3)
 
 | Service | Saving approach | Actual cost |
 |---|---|---|
@@ -25,4 +25,4 @@
 | CloudWatch Logs | 7-day log retention on `/aws/lambda/stock-collector`, `/aws/lambda/stock-alerter`, `/aws-glue/python-jobs/output`, and `/aws-glue/python-jobs/error` | $0.00 (Free Tier / negligible) |
 | CloudWatch Alarms | 2 standard metric alarms (`stock-collector-errors`, `stock-alerter-errors`, `Errors >= 1`, 5-min period) | $0.00 (Free Tier; 10 alarms free) |
 | CloudFormation | IaC templates (`iac/foundation.yaml`, `iac/pipeline.yaml`); test stack (`cfn`) existed only within one session and was deleted after verification | $0.00 (no charge for CloudFormation stacks) |
-| **Total** | **Learner Lab budget panel (`docs/evidence/20261218-lab-budget-end.png`)** | **$0 of $50 used** |
+| **Total** | **Learner Lab budget panel (`docs/evidence/20261229-lab-budget-post-week3.png`, captured 2026-12-29, post-Week 3)** | **$0 of $50 used** |
