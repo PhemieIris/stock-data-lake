@@ -36,7 +36,7 @@ Checkpoint target (`docs/01-roadmap.md`): *fully automatic end-to-end run and a 
 | **G4** | End-to-end pipeline wiring | Done | Collector starts the Glue job (`start_indicators_job`); EventBridge rule `stock-glue-succeeded` invokes the alerter; no-new-data edge case verified; `tests/test_collector.py` added (13 tests passing). Six evidence screenshots under `docs/evidence/20261224-pipeline-*`. | [`65b2e95`](https://github.com/PhemieIris/stock-data-lake/commit/65b2e95) |
 | **G5** | CloudWatch alarms and ops monitoring | Done | Topic `stock-ops-alarms`; alarms `stock-collector-errors` and `stock-alerter-errors`; rule `stock-glue-failed`; forced-failure test fired the alarm and the email, then returned to `OK`; 7-day retention on all log groups. Six evidence screenshots (`20261224-sns-ops-topic.png` and others). | [`aa1a087`](https://github.com/PhemieIris/stock-data-lake/commit/aa1a087), [`389a368`](https://github.com/PhemieIris/stock-data-lake/commit/389a368) |
 | **G6** | Charts to S3 | Done | Glue job renders three-panel PNG charts and writes `curated/charts/ticker=<TICKER>/latest.png` for 5 tickers; matches the local reference charts. Evidence: `20261225-glue-job-params.png`, `20261225-glue-charts-log.png`, `20261225-s3-curated-charts.png`, `20261225-chart-aapl.png`. | [`78a02aa`](https://github.com/PhemieIris/stock-data-lake/commit/78a02aa), [`c02e4ec`](https://github.com/PhemieIris/stock-data-lake/commit/c02e4ec) |
-| **G7** | IaC and security review | Done | `iac/foundation.yaml`, `iac/pipeline.yaml`, `iac/package.py`; `cfn-lint` step in CI; test stacks deployed, verified and deleted; `docs/08-security-review.md` completed; clean end-of-session audit (6 screenshots). | [`e7e356a`](https://github.com/PhemieIris/stock-data-lake/commit/e7e356a), [`0b319ff`](https://github.com/PhemieIris/stock-data-lake/commit/0b319ff), [`91124ec`](https://github.com/PhemieIris/stock-data-lake/commit/91124ec), [`26d063b`](https://github.com/PhemieIris/stock-data-lake/commit/26d063b), [`496311a`](https://github.com/PhemieIris/stock-data-lake/commit/496311a) |
+| **G7** | IaC and security review | Done | `iac/foundation.yaml`, `iac/pipeline.yaml`, `iac/package.py`; `cfn-lint` step in CI; test stacks deployed, verified and deleted; `docs/07-security-review.md` completed; clean end-of-session audit (6 screenshots). | [`e7e356a`](https://github.com/PhemieIris/stock-data-lake/commit/e7e356a), [`0b319ff`](https://github.com/PhemieIris/stock-data-lake/commit/0b319ff), [`91124ec`](https://github.com/PhemieIris/stock-data-lake/commit/91124ec), [`26d063b`](https://github.com/PhemieIris/stock-data-lake/commit/26d063b), [`496311a`](https://github.com/PhemieIris/stock-data-lake/commit/496311a) |
 
 Note: G0 and G1 were done in one session, so both commits cover both features.
 
@@ -99,7 +99,7 @@ Failure path: Glue FAILED/TIMEOUT/ERROR or Lambda Errors -> stock-glue-failed ru
 - **Audit against live resources:** the pipeline template was cross-checked with the real functions and job (added `OUTPUTSIZE` and `TICKERS`, Glue job arguments, schedule `cron(0 23 ? * MON-FRI *)`, runtime `python3.12`, `256 MB`, timeouts `55 s` and `45 s`).
 - **Validation:** `cfn-lint` exits 0 locally and in CI; `ruff check`, `ruff format --check` and `pytest` (`13 passed`) pass. The CI workflow gained a `Lint CloudFormation templates` step, and the pre-commit `check-yaml` hook uses `--unsafe` so CloudFormation tags are accepted.
 - **Redeploy test:** test stacks `stock-lake-foundation-cfn` and `stock-lake-pipeline-cfn` (bucket `stock-lake-haduyanh-cfn-001`) were deployed, all resources reached `CREATE_COMPLETE`, EventBridge rules were `DISABLED` as designed, and both stacks and the test artifacts were deleted in the same session.
-- **Security review:** `docs/08-security-review.md` was completed against live AWS resources and the Git history, and the full six-section end-of-session audit was clean (`20261225-lab-audit-clean-1..6.png`, personal email masked).
+- **Security review:** `docs/07-security-review.md` was completed against live AWS resources and the Git history, and the full six-section end-of-session audit was clean (`20261225-lab-audit-clean-1..6.png`, personal email masked).
 - **Evidence:** `20261225-cfn-lint-pass.png`, `20261225-cloudformation-stack-create.png`, `20261225-cloudformation-stack-verify-(1).png`, `20261225-cloudformation-stack-verify-(2).png`, `20261225-cloudformation-stack-deleted.png`.
 
 ---
@@ -131,7 +131,7 @@ Failure path: Glue FAILED/TIMEOUT/ERROR or Lambda Errors -> stock-glue-failed ru
 - **Recorded spend:** **`$0 of $50` used** (Learner Lab budget panel captured on `2026-12-29`, post-Week 3, at `docs/evidence/20261229-lab-budget-post-week3.png`).
 - Services used and why they stay near zero: Lambda and EventBridge within the free tier (rules `DISABLED` outside tests); Glue one on-demand run of `37 s` at `0.0625 DPU` per test; Athena a few KB per query with a 10 MB limit; SNS and CloudWatch alarms within the free tier; CloudFormation has no charge. Test stacks were deleted in the same session.
 - **End-of-session audit (2026-12-25, `us-east-1`):** six-part audit clean (`20261225-lab-audit-clean-1..6.png`): no EC2, NAT gateway, Elastic IP, EBS volume or Glue crawler; `stock-collector-daily` and `stock-glue-succeeded` `DISABLED`; log groups with 7-day retention; no leftover CloudFormation stacks.
-- `docs/06-risks-and-cost.md` was updated with the Athena workgroup, SNS, CloudWatch alarms, and the charts step.
+- `docs/05-risks-and-cost.md` was updated with the Athena workgroup, SNS, CloudWatch alarms, and the charts step.
 
 ---
 
@@ -140,7 +140,7 @@ Failure path: Glue FAILED/TIMEOUT/ERROR or Lambda Errors -> stock-glue-failed ru
 - The Alpha Vantage API key is stored in a Lambda environment variable (masked in the console and never committed). Parameter Store or Secrets Manager would be stronger.
 - Athena tables are created from `sql/*.sql` after deployment, not by CloudFormation, so the test stack proves infrastructure recreation but not a full data run.
 - Glue writes to the shared log groups `/aws-glue/python-jobs/output` and `/aws-glue/python-jobs/error`, which are managed by hand.
-- The architecture diagram image still needs to be redrawn to show `StartJobRun`, the `Glue Job State Change` trigger and the ops alarm path (the text in `docs/03-architecture.md` is up to date).
+- The architecture diagram image still needs to be redrawn to show `StartJobRun`, the `Glue Job State Change` trigger and the ops alarm path (the text in `docs/02-architecture.md` is up to date).
 
 ---
 
@@ -148,7 +148,7 @@ Failure path: Glue FAILED/TIMEOUT/ERROR or Lambda Errors -> stock-glue-failed ru
 
 All AI-assisted work is logged with reviewer actions in `docs/ai-usage-log.md`.
 
-- **Claude (Claude Sonnet 5.5, claude.ai Project "Cloud Dev"):** drafted the Week 3 plan and the step-by-step guides for G1 to G7; wrote the first versions of `lambda/alerter/lambda_function.py`, `sql/alerts.sql` and `tests/test_alerter.py`; wrote the chart functions used in `glue/indicators_job.py`; drafted `iac/foundation.yaml`, `iac/pipeline.yaml`, `iac/package.py` and `docs/08-security-review.md`; and drafted this report from my worklog. I reviewed the output, made the AWS changes myself, and corrected what did not match reality: the MACD boundary rule, the Glue dependency pins, the Glue job arguments, the collector environment variables and the schedule.
+- **Claude (Claude Sonnet 5.5, claude.ai Project "Cloud Dev"):** drafted the Week 3 plan and the step-by-step guides for G1 to G7; wrote the first versions of `lambda/alerter/lambda_function.py`, `sql/alerts.sql` and `tests/test_alerter.py`; wrote the chart functions used in `glue/indicators_job.py`; drafted `iac/foundation.yaml`, `iac/pipeline.yaml`, `iac/package.py` and `docs/07-security-review.md`; and drafted this report from my worklog. I reviewed the output, made the AWS changes myself, and corrected what did not match reality: the MACD boundary rule, the Glue dependency pins, the Glue job arguments, the collector environment variables and the schedule.
 - **Antigravity:** used for G0 housekeeping updates, for aligning the MACD crossover zero-boundary rule in the alerter with Q4, and for adding zero-boundary tests and offline `boto3` stubs. I reviewed the changes and ran `ruff` and `pytest`.
 - I can explain every configuration and line of code; the key checks I performed myself were verifying the crossover rule against Q4, running every AWS step, comparing Glue charts with the local reference, auditing the IaC against live resources, and running the security review.
 

@@ -30,7 +30,7 @@ Checkpoint target (`docs/01-roadmap.md`): *data lands in S3 automatically, Glue 
 | --- | --- | --- | --- | --- |
 | **F0** | Local reference indicators | Done | `local/indicators.py` (SMA20, SMA50, RSI14 Wilder, EMA12/26, MACD/signal/hist); 5 sample CSVs & charts; hand-calc verification (`docs/evidence/indicators/hand-calc.md`). | [`29e6653`](https://github.com/PhemieIris/stock-data-lake/commit/29e6653), [`ce73489`](https://github.com/PhemieIris/stock-data-lake/commit/ce73489), [`ae57063`](https://github.com/PhemieIris/stock-data-lake/commit/ae57063) |
 | **F1** | Lambda collector & EventBridge schedule | Done | `lambda/collector/lambda_function.py` deployed as `stock-collector` (`us-east-1`, `LabRole`, no VPC, 7-day log retention) + EventBridge rule `stock-collector-daily` (tested & left `DISABLED`). | [`c7a7662`](https://github.com/PhemieIris/stock-data-lake/commit/c7a7662), [`e91e74c`](https://github.com/PhemieIris/stock-data-lake/commit/e91e74c), [`9f85155`](https://github.com/PhemieIris/stock-data-lake/commit/9f85155) |
-| **F2** | Historical backfill | Done | `outputsize=compact` backfill (~100 sessions per ticker for AAPL, MSFT, GOOGL, AMZN, TSLA) in S3; `outputsize=full` tested and logged in `docs/04-data-source.md`. | [`ebd2a3a`](https://github.com/PhemieIris/stock-data-lake/commit/ebd2a3a), [`2a88e1d`](https://github.com/PhemieIris/stock-data-lake/commit/2a88e1d) |
+| **F2** | Historical backfill | Done | `outputsize=compact` backfill (~100 sessions per ticker for AAPL, MSFT, GOOGL, AMZN, TSLA) in S3; `outputsize=full` tested and logged in `docs/03-data-source.md`. | [`ebd2a3a`](https://github.com/PhemieIris/stock-data-lake/commit/ebd2a3a), [`2a88e1d`](https://github.com/PhemieIris/stock-data-lake/commit/2a88e1d) |
 | **F3** | Glue Data Catalog & Athena on raw data | Done | `sql/01_create_raw_table.sql`, `sql/02_query_raw_samples.sql`; `stock_data_lake.raw_prices` external table with partition projection; row-count, sample, and deduplication screenshots. | [`8494435`](https://github.com/PhemieIris/stock-data-lake/commit/8494435), [`dcb463b`](https://github.com/PhemieIris/stock-data-lake/commit/dcb463b) |
 | **F4** | Glue job for indicators (`stock-indicators`) | Done | `glue/indicators_job.py` deployed as AWS Glue Python Shell job `stock-indicators` (`us-east-1`, `LabRole`); outputs Snappy Parquet to `curated/indicators/ticker=XXX/part-0000.parquet`. | [`e2b373e`](https://github.com/PhemieIris/stock-data-lake/commit/e2b373e), [`835c02c`](https://github.com/PhemieIris/stock-data-lake/commit/835c02c) |
 | **F5** | Validation & Athena on indicators | Done | `local/validate.py`, `docs/evidence/indicators/validation.md` (**PASS**, max abs diff <= `5.00e-07`), `sql/curated_indicators.sql`, `sql/signals.sql`, Athena signal query screenshot. | [`6d52e00`](https://github.com/PhemieIris/stock-data-lake/commit/6d52e00) |
@@ -119,7 +119,7 @@ Additional verification artifacts: `docs/evidence/indicators/hand-calc.md` (manu
 
 | Problem | Root Cause | Solution |
 | --- | --- | --- |
-| Alpha Vantage `outputsize=full` blocked | Free tier restricts `outputsize=full` to premium plans and returns HTTP 200 with an `Information` field. | Verified and documented in `docs/04-data-source.md`; standardized on `outputsize=compact` (~100 sessions) and added body inspection for `Note`/`Information` fields. |
+| Alpha Vantage `outputsize=full` blocked | Free tier restricts `outputsize=full` to premium plans and returns HTTP 200 with an `Information` field. | Verified and documented in `docs/03-data-source.md`; standardized on `outputsize=compact` (~100 sessions) and added body inspection for `Note`/`Information` fields. |
 | Duplicate `trade_date` rows across daily S3 snapshots | Each daily `compact` fetch returns ~100 overlapping historical trading days into a new `dt=` partition. | Implemented deterministic deduplication by `(ticker, trade_date)` keeping the latest `dt` in both `sql/02_query_raw_samples.sql` and `glue/indicators_job.py`, verified by offline unit test (`test_deduplicate_keeps_latest_dt`). |
 | Ruff baseline lint errors & `pytest` picking up CLI script | 65 baseline Ruff errors carried over from Week 1; `uv run pytest -v` fell back to discovering `local/test_api.py` (a CLI script) because `tests/` did not exist yet. | Resolved all Ruff lint/format issues (**65 -> 0 errors**) and added offline unit tests in `tests/test_indicators.py` (4/4 passed) so both `ruff` and `pytest` quality gates pass cleanly. |
 | Ensuring Glue job math matches local reference | Floating-point or window-seeding discrepancies (especially Wilder RSI and EMA `adjust=False`) can cause silent indicator drift. | Mirrored the exact `local/indicators.py` calculation logic in `glue/indicators_job.py` and verified all 5 tickers with `local/validate.py` (`PASS`, max abs diff <= `5.00e-07`). |
@@ -133,7 +133,7 @@ Additional verification artifacts: `docs/evidence/indicators/hand-calc.md` (manu
   - Only expected `Project=StockDataLake` resources exist: S3 bucket `stock-lake-haduyanh-001`, Lambda `stock-collector`, EventBridge rule `stock-collector-daily` (**`DISABLED`**), and Glue job `stock-indicators` (on-demand only).
   - Zero EC2 instances, NAT Gateways, Elastic IPs, EBS volumes, or Glue Crawlers.
   - Both CloudWatch log groups (`/aws/lambda/stock-collector` and `/aws-glue/python-jobs/output`) enforce **7-day** retention.
-- `docs/06-risks-and-cost.md` has been updated with the Week 2 per-service cost breakdown and saving controls.
+- `docs/05-risks-and-cost.md` has been updated with the Week 2 per-service cost breakdown and saving controls.
 
 ---
 
@@ -141,7 +141,7 @@ Additional verification artifacts: `docs/evidence/indicators/hand-calc.md` (manu
 
 1. **`local/indicators.py`:** Implemented in F0 ([`29e6653`](https://github.com/PhemieIris/stock-data-lake/commit/29e6653)), verified by hand calculation ([`ce73489`](https://github.com/PhemieIris/stock-data-lake/commit/ce73489)), and used as the reference oracle to validate the AWS Glue job ([`6d52e00`](https://github.com/PhemieIris/stock-data-lake/commit/6d52e00)).
 2. **65 baseline Ruff errors:** Reduced from **65 errors -> 0 errors** (`uv run ruff check .` and `uv run ruff format --check .` both pass across all 11 Python files; offline `uv run pytest -v` passes 4/4 tests in [`e3ea28a`](https://github.com/PhemieIris/stock-data-lake/commit/e3ea28a)).
-3. **`docs/04-data-source.md` verification items:** Both `outputsize=full` result and observed daily request limit are now tested and documented ([`8494435`](https://github.com/PhemieIris/stock-data-lake/commit/8494435)).
+3. **`docs/03-data-source.md` verification items:** Both `outputsize=full` result and observed daily request limit are now tested and documented ([`8494435`](https://github.com/PhemieIris/stock-data-lake/commit/8494435)).
 4. **Week 1 documentation/evidence fixes:** Duplicate `.png.png` filenames renamed, duplicated `evidence/evidence/` path fixed, stray `[wait]` removed from `docs/01-roadmap.md`, `docs/worklog/week-01.md` hours reconciled (`8.8h`) with commit hashes, and `docs/learner_week_plan/week1-plan.md` updated.
 
 ---

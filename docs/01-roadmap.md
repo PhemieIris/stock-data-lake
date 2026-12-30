@@ -37,20 +37,24 @@ Checkpoint: data lands in S3 automatically, Glue produces correct indicators, At
 
 ## Week 3: integration, security, monitoring, automation
 
-- [ ] Wire the pipeline: EventBridge, collector, Glue, alerter
-- [ ] SNS topic, email subscription and alert conditions
-- [ ] Athena workgroup and sample queries
-- [ ] Charts for price, MA, RSI and MACD written to S3
-- [ ] CloudWatch logs and alarms
-- [ ] Security review (private bucket, encryption)
-- [ ] IaC packaging and a clean redeploy test
+Details: [week3-plan.md](learner_week_plan/week3-plan.md)
+
+- [x] Wire the pipeline: EventBridge, collector, Glue, alerter
+- [x] SNS topic, email subscription and alert conditions
+- [x] Athena workgroup and sample queries
+- [x] Charts for price, MA, RSI and MACD written to S3
+- [x] CloudWatch logs and alarms
+- [x] Security review (private bucket, encryption)
+- [x] IaC packaging and a clean redeploy test
 
 Checkpoint: fully automatic end-to-end run and a real alert email.
 
 ## Week 4: testing, cost, cleanup, report
 
+Details: [week4-plan.md](learner_week_plan/week4-plan.md)
+
 - [ ] Multi-day end-to-end test including failure cases (quota exhausted, weekend or holiday)
-- [ ] Cost optimisation (Parquet, smallest Glue capacity, S3 lifecycle, log retention)
+- [x] Cost optimisation (Parquet, smallest Glue capacity, S3 lifecycle, log retention)
 - [ ] Final evidence screenshots
 - [ ] Report: architecture, design, results, cost, AI-assisted parts
 - [ ] Demo video up to 10 minutes

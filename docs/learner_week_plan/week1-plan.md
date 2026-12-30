@@ -18,15 +18,15 @@ Status is derived from what has been produced in the planning sessions. Items ma
 | --- | ------------------------------------- | --------------------- | ------------------------------------------------ |
 | 1   | Requirements analysis                 | Done                  | docs/00-requirements.md                          |
 | 2   | 4-week roadmap                        | Done                  | docs/01-roadmap.md                               |
-| 3   | Data source selection                 | Done (Alpha Vantage)  | docs/04-data-source.md                           |
-| 4   | Terms of Service review               | Done                  | docs/04-data-source.md                           |
+| 3   | Data source selection                 | Done (Alpha Vantage)  | docs/03-data-source.md                           |
+| 4   | Terms of Service review               | Done                  | docs/03-data-source.md                           |
 | 5   | Repository skeleton and documentation | Done                  | this repository                                  |
 | 6   | local/test_api.py                     | Done                  | local/test_api.py                                |
 | 7   | API key obtained                      | Done                  |                                                  |
 | 8   | test_api.py run against live API      | Done                  | docs/evidence/20261210-alphavantage-test-api.png |
 | 9   | Git repository created and pushed     | Done                  |                                                  |
 | 10  | Architecture diagram                  | Done                  | docs/evidence/20261210-architecture-diagrams.webp |
-| 11  | AWS foundation in Learner Lab         | Done                  | docs/07-aws-foundation.md                        |
+| 11  | AWS foundation in Learner Lab         | Done                  | docs/06-aws-foundation.md                        |
 | 12  | local/collector.py                    | Done                  | local/collector.py                               |
 | 13  | local/indicators.py                   | Not started (stretch) |                                                  |
 | 14  | Worklogs with real hours              | Done                  | docs/worklog/week-01.md                          |

@@ -14,7 +14,7 @@ Checkpoint (from docs/01-roadmap.md): data lands in S3 automatically, Glue produ
 
 - local/indicators.py was not done.
 - 65 baseline Ruff errors remain.
-- Two verification items in docs/04-data-source.md are still empty: `outputsize=full` result and observed daily request limit.
+- Two verification items in docs/03-data-source.md are still empty: `outputsize=full` result and observed daily request limit.
 
 ## Deliverables
 
@@ -34,17 +34,17 @@ Status is derived from the worklog. Tick an item only when its evidence exists.
 | --- | ----------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
 | F0  | Local reference indicators                | Done        | local/indicators.py, docs/evidence/indicators/ (sample CSV, charts, hand-calc.md) |
 | F1  | Lambda collector and EventBridge schedule | Done        | Lambda config, manual and scheduled run logs, EventBridge rule screenshots        |
-| F2  | Historical backfill                       | Done        | S3 partition listing, docs/04-data-source.md                                      |
+| F2  | Historical backfill                       | Done        | S3 partition listing, docs/03-data-source.md                                      |
 | F3  | Glue Data Catalog and Athena on raw data  | Done        | Athena table and query screenshots, deduplication note                            |
 | F4  | Glue job for indicators                   | Done        | Glue job config and run screenshots, S3 curated Parquet                           |
 | F5  | Validation and Athena on indicators       | Done        | local/validate.py, sql/curated_indicators.sql, sql/signals.sql, docs/evidence/indicators/validation.md, docs/evidence/20261218-athena-indicators-query.png |
-| F6  | Engineering housekeeping                  | Done        | Ruff 65 -> 0 errors, tests/test_indicators.py, docs/ai-usage-log.md, docs/06-risks-and-cost.md, docs/evidence/20261218-lab-audit-clean.png, docs/evidence/20261218-lab-budget-end.png |
+| F6  | Engineering housekeeping                  | Done        | Ruff 65 -> 0 errors, tests/test_indicators.py, docs/ai-usage-log.md, docs/05-risks-and-cost.md, docs/evidence/20261218-lab-audit-clean.png, docs/evidence/20261218-lab-budget-end.png |
 
 ## Features
 
 ### F0. Local reference indicators
 
-- Write `local/indicators.py` (pandas): SMA20, SMA50, RSI14 (Wilder), EMA12, EMA26, MACD, signal, histogram, following docs/05-data-design.md.
+- Write `local/indicators.py` (pandas): SMA20, SMA50, RSI14 (Wilder), EMA12, EMA26, MACD, signal, histogram, following docs/04-data-design.md.
 - Run it on real data from `local/collector.py`.
 - Save sample CSV output and charts (price with SMA, RSI, MACD) under `docs/evidence/indicators/`.
 - Compute RSI and MACD by hand once for one ticker.
@@ -56,7 +56,7 @@ Done when: CSV and charts are committed and the hand calculation matches.
 
 - Port `local/collector.py` to a Lambda function writing `raw/prices/dt=YYYY-MM-DD/ticker=XXX/data.json` (JSON Lines).
 - API key from an environment variable; never committed. Check whether the code needs packaging beyond the standard library.
-- Constraints from docs/07-aws-foundation.md: no VPC, 128 to 256 MB, timeout under 60 seconds, reserved concurrency 1, log retention 7 days, LabRole only, tags Project and Owner.
+- Constraints from docs/06-aws-foundation.md: no VPC, 128 to 256 MB, timeout under 60 seconds, reserved concurrency 1, log retention 7 days, LabRole only, tags Project and Owner.
 - EventBridge Rule with a cron after market close, created DISABLED; enable for a test, then disable again.
 - Test cases: manual run, scheduled run, empty result (weekend), Note or Information field from quota.
 
@@ -65,7 +65,7 @@ Done when: a scheduled run writes partitions to S3 and the CloudWatch log shows 
 ### F2. Historical backfill
 
 - One backfill for the five tickers with `outputsize=compact` (about 100 sessions, enough for SMA50 and MACD).
-- Test `outputsize=full` on one ticker; record the result and the observed daily request limit in docs/04-data-source.md.
+- Test `outputsize=full` on one ticker; record the result and the observed daily request limit in docs/03-data-source.md.
 - Stay inside the free quota; cache responses.
 
 Done when: all five tickers have at least 50 sessions in S3 and the two verification items are filled in.
@@ -111,10 +111,10 @@ All Week 2 features (F0 to F6), Week 1 carry-over items, and documentation fixes
   - [x] `docs/learner_week_plan/week1-plan.md`: `local/collector.py` and `Worklogs with real hours` marked `Done`; architecture diagram path updated.
   - [x] `docs/01-roadmap.md`: stray text `[wait]` removed.
   - [x] `docs/worklog/week-01.md`: hours aligned at `8.8 hours` and commit hashes added.
-  - [x] `docs/04-data-source.md`: duplicated `evidence/evidence/` fixed and verification items completed.
+  - [x] `docs/03-data-source.md`: duplicated `evidence/evidence/` fixed and verification items completed.
   - [x] `docs/evidence/`: duplicate `.png.png` files renamed.
   - [x] `docs/ai-usage-log.md`: empty "What I did" rows filled and Week 2 entries logged.
-  - [x] `docs/06-risks-and-cost.md`: Week 2 actual spend (`$0 of $50`) recorded.
+  - [x] `docs/05-risks-and-cost.md`: Week 2 actual spend (`$0 of $50`) recorded.
 
 ## Working rules
 
@@ -131,7 +131,7 @@ Do not repeat what the week 1 report already covered (requirements, data source 
 3. Results: Lambda and EventBridge evidence, real partition layout in S3, backfill outcome, Athena query screenshots, Glue versus local comparison, sample data and charts with repository paths.
 4. Technical findings: `outputsize=full` result, observed request limit, deduplication across partitions.
 5. Problems and solutions.
-6. Cost for the week (budget screenshots, update docs/06-risks-and-cost.md).
+6. Cost for the week (budget screenshots, update docs/05-risks-and-cost.md).
 7. Week 1 carry-over resolved (indicators.py, Ruff errors).
 8. AI-assisted parts and updated ai-usage-log.md.
 9. Week 3 plan: SNS and alerter Lambda, Athena workgroup, automatic charts to S3, CloudWatch alarms, security review, IaC.

@@ -58,7 +58,7 @@ Evidence: `<date>-sns-topic-tags.png`, `<date>-sns-subscription-confirmed.png`, 
 ### G2. Lambda alerter (2.0 h)
 
 - `lambda/alerter/lambda_function.py`: standard library plus `boto3`, one header comment, no inline comments, same style as the collector.
-- Signal rules (finalize the "tentative" section in `docs/05-data-design.md`):
+- Signal rules (finalize the "tentative" section in `docs/04-data-design.md`):
   - RSI above 70: overbought; below 30: oversold.
   - MACD cross: histogram changes sign between the last two sessions (bullish from negative to positive, bearish the other way).
 - Only evaluate the latest `trade_date`, so history does not spam the inbox (Q4 found 36 historical crossovers).

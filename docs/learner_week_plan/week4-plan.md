@@ -5,7 +5,7 @@ Target: at least 8 hours, organised by feature.
 
 ## H0. Close week 3 feedback (first, about 1.5h)
 
-- [x] Record the week 3 cost in `docs/06-risks-and-cost.md`; the Total row still cites the 2026-12-18 screenshot
+- [x] Record the week 3 cost in `docs/05-risks-and-cost.md`; the Total row still cites the 2026-12-18 screenshot
 - [x] Capture the Learner Lab budget panel and label it with its real capture date (it is not an end-of-week-3 screenshot)
 - [ ] Add commit links to the week 3 report on the submission system, including 389a368, c02e4ec and 496311a (updated in `docs/report/week-03-report.md`; still needs update on the submission system)
 - [*] Add an "AI-assisted parts" section to the report body (_In project site_)
@@ -40,7 +40,7 @@ Output: `docs/evidence/week4-e2e.md`, one row per day.
 - [ ] Cost per service and total for weeks 1-4
 - [ ] Evidence with Account ID, Region and time; personal email masked
 - [x] Check tags (`Project`, `Owner`) and 7-day log retention (`docs/evidence/20261230-tags-log-retention.png`)
-- [ ] Update stale text in `README.md`, `docs/01-roadmap.md` and `docs/05-data-design.md`
+- [ ] Update stale text in `README.md`, `docs/01-roadmap.md` and `docs/04-data-design.md`
 
 ## H4. Final report (about 2h)
 
