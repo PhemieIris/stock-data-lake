@@ -39,7 +39,7 @@ Output: `docs/evidence/week4-e2e.md`, one row per day.
 
 - [ ] Cost per service and total for weeks 1-4
 - [ ] Evidence with Account ID, Region and time; personal email masked
-- [ ] Check tags (`Project`, `Owner`) and 7-day log retention
+- [x] Check tags (`Project`, `Owner`) and 7-day log retention (`docs/evidence/20261230-tags-log-retention.png`)
 - [ ] Update stale text in `README.md`, `docs/01-roadmap.md` and `docs/05-data-design.md`
 
 ## H4. Final report (about 2h)
