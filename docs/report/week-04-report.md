@@ -20,3 +20,13 @@ The rule target invoked Lambda through `LabRole`, and the function had no resour
 Fix: allow `events.amazonaws.com` to invoke the function, restricted to the rule ARN, and remove `RoleArn` from the target. The same change was applied to the `stock-glue-succeeded` rule and `stock-alerter`. Both paths worked in tests during an active session. Behaviour with the session ended is still to be confirmed by the next scheduled run.
 
 Monitoring gap: the `stock-collector-errors` alarm watches Lambda errors, so it cannot detect a run where Lambda is never invoked. An alarm on the rule's FailedInvocations metric would cover this case.
+
+The second scheduled run (2026-12-30 23:00 UTC) also failed. This time Lambda recorded one error but no invocation metric and no log entry, and the `stock-collector-errors` alarm sent an email. A manual invocation at 23:13 UTC succeeded end to end.
+
+Root cause of the 2026-12-30 failure: CloudTrail shows that `stock-collector`, running as `LabRole`, was denied `kms:Decrypt` at 23:00:06 UTC by an explicit deny in a service control policy. Lambda needs this call to decrypt its environment variables, so the function failed before any code ran and wrote no log. The deny is consistent with the lab session having ended (inferred, not stated in the log). The policy is managed by the lab organisation and cannot be changed by students. Scheduled execution is therefore only expected to work while a lab session is active.
+
+---
+
+## Cost
+
+Budget panel on 2026-12-31 (about 06:00 VN): **$0.1 of $50 used** (`docs/evidence/20261231-lab-budget-start.png`). Previous readings: $0 (2026-12-18, 2026-12-29). The panel does not show a per-service breakdown and may lag.
