@@ -25,8 +25,10 @@ The second scheduled run (2026-12-30 23:00 UTC) also failed. This time Lambda re
 
 Root cause of the 2026-12-30 failure: CloudTrail shows that `stock-collector`, running as `LabRole`, was denied `kms:Decrypt` at 23:00:06 UTC by an explicit deny in a service control policy. Lambda needs this call to decrypt its environment variables, so the function failed before any code ran and wrote no log. The deny is consistent with the lab session having ended (inferred, not stated in the log). The policy is managed by the lab organisation and cannot be changed by students. Scheduled execution is therefore only expected to work while a lab session is active.
 
+The third scheduled run (2026-12-31 23:00 UTC / 2027-01-01 06:00 VN), with the lab session active (started at 05:50 VN), succeeded end to end (`docs/evidence/20270101-scheduled-e2e-run.png`): `stock-collector` wrote 5/5 tickers to `dt=2026-12-31`, `stock-indicators` finished with `SUCCEEDED` in 38s, and `stock-alerter` checked 5 tickers with 0 signals. Note: AAPL, MSFT, GOOGL, and AMZN had data through 2026-12-31, whereas TSLA only had data through 2026-12-30 because the upstream data source returned delayed data (the pipeline was not re-run).
+
 ---
 
 ## Cost
 
-Budget panel on 2026-12-31 (about 06:00 VN): **$0.1 of $50 used** (`docs/evidence/20261231-lab-budget-start.png`). Previous readings: $0 (2026-12-18, 2026-12-29). The panel does not show a per-service breakdown and may lag.
+Budget panel on 2026-12-31 (about 06:00 VN): **$0.1 of $50 used** (`docs/evidence/20261231-lab-budget-start.png`). End-of-test reading on 2027-01-01 (06:17 VN): **$0.1 of $50 used** (`docs/evidence/20270101-lab-budget-end.png`). Previous readings: $0 (2026-12-18, 2026-12-29). The panel does not show a per-service breakdown and may lag.
