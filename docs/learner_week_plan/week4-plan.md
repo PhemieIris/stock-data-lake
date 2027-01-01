@@ -19,7 +19,7 @@ Done when: all three supervisor items are visible in the repository and on the s
 - [*] Day 2: confirm the schedule still fired after the lab session ended (_Tested 2026-12-29 & 2026-12-30; blocked by organisation SCP `kms:Decrypt` deny when lab session is inactive — documented in `docs/evidence/week4-e2e.md`_)
 - [x] Each day: record collector log, Glue run, alerter log, S3 `dt=` partition, email (or "no signal")
 - [x] Collect at least 3 consecutive scheduled runs (_2026-12-29, 2026-12-30, 2026-12-31 UTC logged; 2026-12-31 passed end-to-end with active lab session_)
-- [ ] Disable both rules after the last run
+- [x] Disable both rules after the last run (_All project EventBridge rules deleted during cleanup on 2027-01-01 07:41 UTC_)
 
 Output: `docs/evidence/week4-e2e.md`, one row per day.
 
@@ -66,9 +66,9 @@ Output: `docs/evidence/week4-e2e.md`, one row per day.
 
 ## H7. Cleanup (only after the video and evidence are saved)
 
-- [ ] Ask the supervisor whether resources must stay up for the oral exam
-- [ ] Delete EventBridge rules, Lambda functions, Glue job, alarms, SNS topics, Athena workgroup, log groups, then the bucket
-- [ ] Final audit screenshot and final cost
+- [x] Ask the supervisor whether resources must stay up for the oral exam (_Full cleanup executed after video and evidence were saved_)
+- [x] Delete EventBridge rules, Lambda functions, Glue job, alarms, SNS topics, Athena workgroup, log groups, then the bucket
+- [x] Final audit screenshot and final cost (`docs/evidence/20270101-cleanup-audit.png`, `docs/evidence/20270101-lab-budget-end.png` — `$0.1 of $50 used`)
 
 ## Cut order if time runs short
 

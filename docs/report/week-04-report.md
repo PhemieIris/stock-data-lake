@@ -35,10 +35,11 @@ Full run log: `docs/evidence/week4-e2e.md`.
 
 ---
 
-## 3. Cost
+## 3. Cost and Resource Cleanup
 
 - **Recorded spend:** **`$0.1 of $50` used** across Weeks 1–4.
-- Evidence: `docs/evidence/20261231-lab-budget-start.png` (`2026-12-31 ~06:00 VN`) and `docs/evidence/20270101-lab-budget-end.png` (`2027-01-01 06:17 VN`). Previous readings: `$0` (`2026-12-18`, `2026-12-29`). The Learner Lab budget panel does not show a per-service breakdown and may lag.
+- **Budget evidence:** `docs/evidence/20261231-lab-budget-start.png` (`2026-12-31 ~06:00 VN`) and `docs/evidence/20270101-lab-budget-end.png` (`2027-01-01 06:17 VN`). Previous readings: `$0` (`2026-12-18`, `2026-12-29`). The Learner Lab budget panel does not show a per-service breakdown and may lag.
+- **Post-submission cleanup audit (`2027-01-01 07:41:09 UTC`):** All project resources in `us-east-1` (EventBridge rules, Lambda functions `stock-collector`/`stock-alerter`, Glue job `stock-indicators`, SNS topics `stock-signals`/`stock-ops-alarms`, CloudWatch alarms, project log groups, Athena workgroup `stock-lake-wg`, and S3 bucket `stock-lake-haduyanh-001`) were deleted in dependency order. CloudShell audit (`docs/evidence/20270101-cleanup-audit.png`, Account `2111-2553-3105`) confirms `aws glue get-jobs`, `aws cloudwatch describe-alarms`, and `aws s3 ls` are empty, and only default Learner Lab system resources remain.
 
 ---
 

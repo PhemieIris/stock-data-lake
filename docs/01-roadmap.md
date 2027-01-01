@@ -59,6 +59,6 @@ Details: [week4-plan.md](learner_week_plan/week4-plan.md)
 - [x] Report: architecture, design, results, cost, AI-assisted parts
 - [x] Demo video up to 10 minutes
 - [ ] Oral exam preparation
-- [ ] Resource cleanup and final cost summary
+- [x] Resource cleanup and final cost summary
 
 Checkpoint: report, video and repository complete; resources cleaned up.

@@ -27,4 +27,4 @@
 | CloudFormation | IaC templates (`iac/foundation.yaml`, `iac/pipeline.yaml`); test stack (`cfn`) existed only within one session and was deleted after verification | $0.00 (no charge for CloudFormation stacks) |
 | **Total** | **Learner Lab budget panel (`docs/evidence/20270101-lab-budget-end.png`, captured 2027-01-01 06:17 VN)** | **$0.1 of $50 used** |
 
-Budget panel on 2027-01-01 (06:17 VN, end of Week 4 E2E test): $0.1 of $50 used (`docs/evidence/20270101-lab-budget-end.png`). Previous readings: $0.1 (2026-12-31, `docs/evidence/20261231-lab-budget-start.png`), $0 (2026-12-18, 2026-12-29). The panel does not show a per-service breakdown and may lag.
+Budget panel on 2027-01-01 (06:17 VN, end of Week 4 E2E test): $0.1 of $50 used (`docs/evidence/20270101-lab-budget-end.png`). Previous readings: $0.1 (2026-12-31, `docs/evidence/20261231-lab-budget-start.png`), $0 (2026-12-18, 2026-12-29). All project AWS resources in `us-east-1` were deleted on `2027-01-01 07:41 UTC` (`docs/evidence/20270101-cleanup-audit.png`). The panel does not show a per-service breakdown and may lag.
