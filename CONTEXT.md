@@ -52,23 +52,19 @@ EventBridge (cron) -> Lambda collector -> S3 raw (dt=/ticker=)
 
 Details: docs/02-architecture.md.
 
-## 6. Current status (2026-12-18)
+## 6. Current status (2027-01-01)
 
-Week 2 runs 2026-12-14 to 2026-12-18. All Week 2 features (F0 to F6) are complete:
-- F0: `local/indicators.py` implemented; sample CSVs, charts, and hand calculation (`docs/evidence/indicators/hand-calc.md`) committed.
-- F1: `lambda/collector/lambda_function.py` deployed as `stock-collector` in `us-east-1` (`LabRole`, no VPC, 7-day log retention) with EventBridge rule `stock-collector-daily` (tested and left `DISABLED`).
-- F2: Historical backfill (~100 sessions per ticker for AAPL, MSFT, GOOGL, AMZN, TSLA) landed in S3; `outputsize=full` verified as premium-only in `docs/03-data-source.md`.
-- F3: Athena database `stock_data_lake` and external table `raw_prices` created with partition projection (`sql/01_create_raw_table.sql`, `sql/02_query_raw_samples.sql`).
-- F4: AWS Glue Python Shell job `stock-indicators` (`glue/indicators_job.py`) deployed and run, writing Snappy Parquet to `curated/indicators/ticker=XXX/part-0000.parquet`.
-- F5: Validation (`local/validate.py`, `docs/evidence/indicators/validation.md`) passed across all 5 tickers (max abs diff <= 5.00e-07); Athena curated table (`sql/curated_indicators.sql`) and signal queries (`sql/signals.sql`) verified.
-- F6: Ruff lint errors reduced from 65 to 0; offline unit tests added (`tests/test_indicators.py`); docs, AI usage log, cost log (`$0 of $50`), and clean end-of-session audit completed.
+Weeks 1–4 implementation, testing, reporting, and demo video recording are complete:
+- **Week 1–2 (F0–F6):** S3 foundation, Alpha Vantage collector (`stock-collector`), Athena external tables with partition projection, Glue Python Shell ETL (`stock-indicators`) validated against `local/indicators.py` (max abs diff <= 5.00e-07), and curated/signal SQL queries.
+- **Week 3 (G0–G7):** SNS topics (`stock-signals`, `stock-ops-alarms`), Lambda alerter (`stock-alerter`) with live crossover email verification, Athena workgroup `stock-lake-wg` (10 MB scan limit), end-to-end pipeline wiring (`StartJobRun` -> `Glue Job State Change` -> alerter), CloudWatch alarms and 7-day log retention, Glue PNG charts to S3, CloudFormation IaC (`iac/foundation.yaml`, `iac/pipeline.yaml`) passing `cfn-lint` and a clean test redeploy/delete, and security review (`docs/07-security-review.md`).
+- **Week 4 (H0–H5):** Per-ticker/per-`trade_date` alerter idempotency markers, API key redaction and quota unit tests (`20 passed`), failure-case tests (Glue failure, same-day re-run, duplicate alert prevention, quota exhausted), EventBridge Lambda resource-based permission fix, multi-day scheduled E2E testing (`docs/evidence/week4-e2e.md` — documented organisation SCP `kms:Decrypt` deny when lab session is inactive; full scheduled E2E passed on `2026-12-31 23:00 UTC` with active session), final report (`docs/report/final-report.docx`, `docs/report/week-04-report.md`), and demo video (3 takes). Total recorded spend: **`$0.1 of $50` used** (`2027-01-01`).
 
-## 7. Next actions (Week 3)
+## 7. Next actions (Post-Week 4)
 
-1. Create SNS topic and email subscription; implement and deploy the Lambda alerter for RSI (>70 / <30) and MACD crossings.
-2. Configure a dedicated Athena workgroup with scan limits and automated chart generation to S3.
-3. Add CloudWatch alarms/monitoring and perform a security and cost review.
-4. Capture core infrastructure as CloudFormation templates in `iac/` validated with `cfn-lint`.
+1. Confirm EventBridge rules (`stock-collector-daily`, `stock-glue-succeeded`) are `DISABLED` on AWS.
+2. Update the demo video description (`PhemieIris/stock-data-lake`) and expand the 2 thin AI log rows on the submission system (H0).
+3. Prepare for the oral exam (H6: Wilder RSI/EMA/MACD hand-calc, dedup/partition projection/idempotency, `iac/*.yaml` parameters).
+4. After confirming with the supervisor, run AWS resource cleanup (H7) and capture the final audit and cost screenshot.
 
 ## 8. Working conventions
 

@@ -13,7 +13,7 @@
 | Cannot explain code at the oral exam | Compute RSI and MACD by hand once, log AI usage immediately |
 | Late submission | Submit well before the deadline |
 
-## Cost (updated as of 2026-12-31, Week 4)
+## Cost (updated as of 2027-01-01, Week 4)
 
 | Service | Saving approach | Actual cost |
 |---|---|---|
@@ -25,6 +25,6 @@
 | CloudWatch Logs | 7-day log retention on `/aws/lambda/stock-collector`, `/aws/lambda/stock-alerter`, `/aws-glue/python-jobs/output`, and `/aws-glue/python-jobs/error` | $0.00 (Free Tier / negligible) |
 | CloudWatch Alarms | 2 standard metric alarms (`stock-collector-errors`, `stock-alerter-errors`, `Errors >= 1`, 5-min period) | $0.00 (Free Tier; 10 alarms free) |
 | CloudFormation | IaC templates (`iac/foundation.yaml`, `iac/pipeline.yaml`); test stack (`cfn`) existed only within one session and was deleted after verification | $0.00 (no charge for CloudFormation stacks) |
-| **Total** | **Learner Lab budget panel (`docs/evidence/20261231-lab-budget-start.png`, captured 2026-12-31)** | **$0.1 of $50 used** |
+| **Total** | **Learner Lab budget panel (`docs/evidence/20270101-lab-budget-end.png`, captured 2027-01-01 06:17 VN)** | **$0.1 of $50 used** |
 
-Budget panel on 2026-12-31 (about 06:00 VN): $0.1 of $50 used. Previous readings: $0 (2026-12-18, 2026-12-29). The panel does not show a per-service breakdown and may lag.
+Budget panel on 2027-01-01 (06:17 VN, end of Week 4 E2E test): $0.1 of $50 used (`docs/evidence/20270101-lab-budget-end.png`). Previous readings: $0.1 (2026-12-31, `docs/evidence/20261231-lab-budget-start.png`), $0 (2026-12-18, 2026-12-29). The panel does not show a per-service breakdown and may lag.

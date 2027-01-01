@@ -49,7 +49,7 @@ Run on: `2026-12-25` | Region: `us-east-1` | Keep one screenshot per section in 
 ## 6. Terms of use
 
 - [x] Re-read the live Alpha Vantage Terms of Service before submission and confirm nothing changed (`docs/03-data-source.md`).
-- [ ] Report and video show only small data excerpts and name the source.
+- [x] Report and video show only small data excerpts and name the source.
 
 ## Known limitations (state them in the report)
 

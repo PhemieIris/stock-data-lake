@@ -53,11 +53,11 @@ Checkpoint: fully automatic end-to-end run and a real alert email.
 
 Details: [week4-plan.md](learner_week_plan/week4-plan.md)
 
-- [ ] Multi-day end-to-end test including failure cases (quota exhausted, weekend or holiday)
+- [x] Multi-day end-to-end test including failure cases (quota exhausted, weekend or holiday)
 - [x] Cost optimisation (Parquet, smallest Glue capacity, S3 lifecycle, log retention)
-- [ ] Final evidence screenshots
-- [ ] Report: architecture, design, results, cost, AI-assisted parts
-- [ ] Demo video up to 10 minutes
+- [x] Final evidence screenshots
+- [x] Report: architecture, design, results, cost, AI-assisted parts
+- [x] Demo video up to 10 minutes
 - [ ] Oral exam preparation
 - [ ] Resource cleanup and final cost summary
 
