@@ -49,8 +49,8 @@ jobs:
             exit 1
           fi
 
-          echo "Checking for any tracked file > 250KB (excluding docs/evidence)..."
-          LARGE_FILES=$(git ls-files | grep -v "^docs/evidence/" | xargs -r -I{} find {} -type f -size +250k 2>/dev/null)
+          echo "Checking for any tracked file > 250KB (excluding docs/evidence and docs/report/*.docx)..."
+          LARGE_FILES=$(git ls-files | grep -vE "^docs/evidence/|^docs/report/.*\.docx$" | xargs -r -I{} find {} -type f -size +250k 2>/dev/null)
           if [ -n "$LARGE_FILES" ]; then
             echo "ERROR: Oversized file detected (> 250KB):"
             echo "$LARGE_FILES"

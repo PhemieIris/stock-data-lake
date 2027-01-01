@@ -7,7 +7,7 @@
 - **Repository:** [PhemieIris/stock-data-lake](https://github.com/PhemieIris/stock-data-lake) (branch: `master`)
 - **AWS Environment:** AWS Academy Learner Lab (`us-east-1`, Account ID `2111-2553-3105`, `LabRole` only)
 - **Total Logged Time (Week 4):** **8.0 hours** (requirement: >= 8.0 hours; detailed in `docs/worklog/week-04.md`)
-- **Final Report:** `docs/report/final-report.docx`
+- **Final Report:** `docs/report/Stock-Market-Data-Lake-Final-Report.docx`
 
 ---
 
@@ -21,7 +21,7 @@
   - Duplicate alert prevention: verified live (`20261229-alerter-idempotency.png`) and via unit tests (`tests/test_alerter.py`).
   - Commits: [`01b72fb`](https://github.com/PhemieIris/stock-data-lake/commit/01b72fb), [`ce26d00`](https://github.com/PhemieIris/stock-data-lake/commit/ce26d00), [`041094e`](https://github.com/PhemieIris/stock-data-lake/commit/041094e).
 - **Fixed EventBridge-to-Lambda permissions, refreshed docs/IaC alignment, and verified tags & retention (H3):** switched `stock-collector-daily` and `stock-glue-succeeded` targets from invoking via `LabRole` to Lambda resource-based permissions (`events.amazonaws.com` scoped to rule ARN, matching `iac/pipeline.yaml`); verified `Project=StockDataLake` / `Owner=HaDuyAnh` tags and 7-day CloudWatch log retention (`20261230-tags-log-retention.png`); refreshed stale documentation and renumbered `docs/00..07`. Commits: [`b085433`](https://github.com/PhemieIris/stock-data-lake/commit/b085433), [`f8825a8`](https://github.com/PhemieIris/stock-data-lake/commit/f8825a8).
-- **Final report and demo video (H4, H5):** drafted and polished `docs/report/final-report.docx` and recorded the demo video (3 takes). Also closed Week 3 repository feedback items (H0: post-Week 3 budget screenshot and finalized `week-03-report.md` / `.docx` with all commit links). Commits: [`ffb0eab`](https://github.com/PhemieIris/stock-data-lake/commit/ffb0eab), [`68c8025`](https://github.com/PhemieIris/stock-data-lake/commit/68c8025).
+- **Final report and demo video (H4, H5):** drafted and polished `docs/report/Stock-Market-Data-Lake-Final-Report.docx` and recorded the demo video (3 takes). Also closed Week 3 repository feedback items (H0: post-Week 3 budget screenshot and finalized `week-03-report.md` / `.docx` with all commit links). Commits: [`ffb0eab`](https://github.com/PhemieIris/stock-data-lake/commit/ffb0eab), [`68c8025`](https://github.com/PhemieIris/stock-data-lake/commit/68c8025).
 
 ---
 
@@ -52,4 +52,4 @@ Full run log: `docs/evidence/week4-e2e.md`.
 
 ## 5. AI-Assisted Parts
 
-All AI-assisted work is logged in `docs/ai-usage-log.md`. Claude was used to draft the demo video outline (H5). Antigravity was used to verify collector quota tests (`tests/test_collector_quota.py`), rename evidence screenshots, update and polish `docs/report/final-report.docx` from verified repository evidence, and maintain `docs/worklog/week-04.md` and `docs/ai-usage-log.md`. All AWS changes, tests, and code were reviewed and verified by the student.
+All AI-assisted work is logged in `docs/ai-usage-log.md`. Claude was used to draft the demo video outline (H5). Antigravity was used to verify collector quota tests (`tests/test_collector_quota.py`), rename evidence screenshots, update and polish `docs/report/Stock-Market-Data-Lake-Final-Report.docx` from verified repository evidence, and maintain `docs/worklog/week-04.md` and `docs/ai-usage-log.md`. All AWS changes, tests, and code were reviewed and verified by the student.

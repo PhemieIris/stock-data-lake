@@ -44,7 +44,7 @@ Output: `docs/evidence/week4-e2e.md`, one row per day.
 
 ## H4. Final report (about 2h)
 
-- [x] Architecture, design, results, testing, cost, limitations, AI-assisted parts (`docs/report/final-report.docx`, `docs/report/week-04-report.md`)
+- [x] Architecture, design, results, testing, cost, limitations, AI-assisted parts (`docs/report/Stock-Market-Data-Lake-Final-Report.docx`, `docs/report/week-04-report.md`)
 - [x] Commit links for every feature
 - [x] Only small data excerpts, with Alpha Vantage named as the source
 

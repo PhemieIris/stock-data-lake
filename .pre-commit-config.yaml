@@ -14,7 +14,7 @@ repos:
       - id: check-json
       - id: check-added-large-files
         args: ["--maxkb=200"] # Chặn mọi file > 200KB
-        exclude: ^docs/evidence/
+        exclude: ^docs/(evidence/|report/.*\.docx$)
       - id: detect-private-key
       - id: end-of-file-fixer
       - id: trailing-whitespace
